@@ -234,7 +234,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 22:31 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 23:17 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
   </div>
 </div>
@@ -1161,7 +1161,7 @@ const CODES = {
   'pq9esl': { chest: 'holiday', coins: 800 },
 };
 // owner device: a private owner code unlocks the code list, only on the device it was typed on
-const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlDp+x9jUz4OEDV/xIaWM0tb9M+DP7vUhjcixKZRPxNTE6CurJlbxejm+0j2z5bj4=' };
+const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlfw==' };
 function ownerList() {
   let pass = ''; try { pass = localStorage.getItem('tessera.owner') || ''; } catch (e) {}
   if (!pass || codeHash(pass) !== OWNER.h) return null;
