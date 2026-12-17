@@ -190,7 +190,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, or Esc or P. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
+    <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
   </div>
 </div>
 
@@ -253,7 +253,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
 <div class="ov" id="paused" hidden>
   <div class="card">
     <h2>Paused</h2>
-    <p>Take a breather. The board waits for you.</p>
+    <p>Take a breather. Click or tap anywhere to resume.</p>
     <button class="go" id="resume">Resume</button>
     <div class="sens" style="margin:14px 0 0"><label for="sens2">Mouse sensitivity</label><input type="range" id="sens2" min="25" max="250" step="5"><b id="sensV2">100%</b></div>
     <button class="go2" id="pfs">Full screen</button>
@@ -892,9 +892,11 @@ function levelClear() {
   setTimeout(() => { refreshMenu(); show('clear'); }, 700);
 }
 
+let pausedAt = 0;
 function setPause(v) {
   if (mode !== 'play') return;
   paused = v; show(v ? 'paused' : null);
+  if (v) pausedAt = performance.now();
   if (v) { touchIds.clear(); joy = null; }
 }
 
@@ -1012,8 +1014,21 @@ addEventListener('blur', () => keys.clear());
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
 
 const touchIds = new Set();
+// backup for phones: count fingers straight from the touch list, anywhere on the page
+document.addEventListener('touchstart', e => {
+  if (e.touches.length >= 2 && mode === 'play' && !paused) { setPause(true); e.preventDefault(); }
+}, { capture: true, passive: false });
+// while paused, a left click (or tap) on the dimmed area or the card itself resumes
+$('paused').addEventListener('click', e => {
+  if (e.target.closest('button,input,label,.sens') || performance.now() - pausedAt < 450) return;
+  setPause(false);
+});
 cv.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') { mouse = [e.clientX, e.clientY]; lastInput = 'mouse'; return; }
+  if (e.pointerType === 'mouse') {
+    mouse = [e.clientX, e.clientY]; lastInput = 'mouse';
+    if (e.button === 0 && mode === 'play' && !paused) { setPause(true); e.preventDefault(); } // left click pauses
+    return;
+  }
   touchIds.add(e.pointerId);
   // two fingers on the screen at once pauses the game
   if (touchIds.size >= 2) { if (mode === 'play' && !paused) setPause(true); e.preventDefault(); return; }
