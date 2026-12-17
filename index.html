@@ -96,9 +96,15 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .slots button b{display:block;font:400 16px 'Lilita One',system-ui,sans-serif}
 .slots button[aria-pressed="true"]{border-color:#4cc9f0;background:rgba(76,201,240,.16)}
 .lvpick{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px}
+.lvpick[hidden]{display:none}
 .lvpick button{width:40px;height:36px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:400 24px/1 'Lilita One',system-ui,sans-serif;cursor:pointer}
 .lvpick button:disabled{opacity:.3;cursor:default}
 .lvpick span{min-width:150px;text-align:center;font-size:14px;font-weight:800}
+.redeem{display:flex;gap:8px;margin-top:10px}
+.redeem input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:800 15px 'Nunito',system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px}
+.redeem button{padding:0 16px;border-radius:12px;border:0;background:#3ddc97;color:#10231a;font:400 17px 'Lilita One',system-ui,sans-serif;cursor:pointer}
+.codemsg{margin-top:8px;font-size:14px;font-weight:800}
+.codemsg.ok{color:#3ddc97}.codemsg.bad{color:#ff5d8f}
 .newg{font-size:16px;min-height:38px;opacity:.85}
 .newg.warn{border-color:#ff5d8f;color:#ff5d8f;opacity:1}
 .meta{display:flex;justify-content:center;gap:18px;font-size:15px;margin-bottom:12px;flex-wrap:wrap}
@@ -185,6 +191,8 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
     <button class="go2 newg" id="newGame">New game in this slot</button>
+    <form class="redeem" id="redeem" autocomplete="off"><input id="code" maxlength="20" placeholder="Got a code? Type it here" aria-label="Redeem code" autocapitalize="characters" spellcheck="false"><button id="codeGo">Redeem</button></form>
+    <div class="codemsg" id="codemsg" hidden></div>
     <div class="how">
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="2" y="6" width="18" height="18" rx="4" fill="#4cc9f0"/><path d="M20 15 C30 2 40 10 38 22" stroke="#a5e4f7" stroke-width="4" fill="none" stroke-linecap="round"/></svg>Leave home to draw a trail</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
@@ -960,10 +968,12 @@ function rollChest(c) {
   return { skin: pick, dup: store.skins.includes(pick.id) };
 }
 let revealT = null, revealSkin = null;
-function openChest(id) {
-  const c = shopChests().find(x => x.id === id);
-  if (!c || store.coins < c.price) return;
-  store.coins -= c.price;
+function openChest(id, free) {
+  const c = (free ? [...shopChests(), ...CHESTS] : shopChests()).find(x => x.id === id);
+  if (!c || (!free && store.coins < c.price)) return;
+  if (!free) store.coins -= c.price;
+  revealFromMenu = !!free;
+  $('rvBack').textContent = free ? 'Back to menu' : 'Back to shop';
   const res = rollChest(c);
   const rr2 = RAR[res.skin.r];
   const sid = res.skin.id, back = Math.ceil(c.price / 2);
@@ -990,7 +1000,41 @@ function finishReveal() {
 }
 $('rvStage').addEventListener('click', finishReveal);
 $('rvEquip').addEventListener('click', () => { store.skin = revealSkin; save(); renderShop(); refreshMenu(); show('shop'); });
-$('rvBack').addEventListener('click', () => { renderShop(); refreshMenu(); show('shop'); });
+let revealFromMenu = false;
+$('rvBack').addEventListener('click', () => { renderShop(); refreshMenu(); show(revealFromMenu ? 'menu' : 'shop'); });
+
+/* ---------- one-time redeem codes (each works once per device, across all save slots) ---------- */
+// codes are stored as hashes so they can't be read straight out of the page
+const codeHash = t => { let h = 0x811c9dc5; for (const ch of 'tk|' + t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+const CODES = {
+  [codeHash('TUCKERIO')]: { coins: 250 },
+  [codeHash('BIGMONEY')]: { coins: 1000 },
+  [codeHash('GOLDRUSH')]: { chest: 'gold' },
+  [codeHash('COSMICFREE')]: { chest: 'cosmic' },
+  [codeHash('JINGLE26')]: { chest: 'holiday', coins: 800 },
+};
+function codeMsg(t, ok) { const m = $('codemsg'); m.hidden = false; m.textContent = t; m.className = 'codemsg ' + (ok ? 'ok' : 'bad'); }
+$('redeem').addEventListener('submit', e => {
+  e.preventDefault();
+  const raw = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!raw) return;
+  const h = codeHash(raw), prize = CODES[h];
+  let used = []; try { used = JSON.parse(localStorage.getItem('tessera.codes') || '[]'); } catch (e2) {}
+  if (!Array.isArray(used)) used = [];
+  if (!prize) { codeMsg('That code doesn\'t exist. Check the spelling.', false); return; }
+  if (used.includes(h)) { codeMsg('That code has already been used.', false); return; }
+  used.push(h); try { localStorage.setItem('tessera.codes', JSON.stringify(used)); } catch (e2) {}
+  $('code').value = '';
+  const hol = prize.chest === 'holiday' ? activeHoliday() : null;
+  if (prize.chest && (prize.chest !== 'holiday' || hol)) {
+    if (prize.chest !== 'holiday' && prize.coins) store.coins += prize.coins;
+    save(); codeMsg('Code accepted! Opening your free chest...', true);
+    openChest(prize.chest, true);
+  } else {
+    store.coins += prize.coins | 0; save(); refreshMenu();
+    codeMsg('Code accepted! +' + (prize.coins | 0) + ' coins' + (prize.chest === 'holiday' ? ' (no holiday chest right now, so you get coins instead)' : '') + '.', true);
+  }
+});
 $('chests').addEventListener('click', e => { const b = e.target.closest('button[data-open]'); if (b) openChest(b.dataset.open); });
 $('skins').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
