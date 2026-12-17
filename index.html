@@ -102,6 +102,9 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .lvpick span{min-width:150px;text-align:center;font-size:14px;font-weight:800}
 .devp{margin:0 0 12px;padding:8px 12px 2px;border-radius:12px;border:2px solid #39ff14;background:rgba(57,255,20,.06)}
 .devp[hidden]{display:none}
+.uprow{display:flex;gap:6px;align-items:stretch}.uprow .up{flex:1}
+.sk button.ddb{width:44px;flex:none;background:#1f7a12;color:#39ff14;font-size:18px;border:2px solid #39ff14}
+.devdd{margin:8px 0 0;text-align:left}.devdd .sens{flex-wrap:wrap;gap:4px 8px;font-size:12px}.devdd .sens label{min-width:0;flex:1 0 100%}.devdd .sens input{flex:1 1 auto;width:auto;min-width:50px}.devdd .sens b{min-width:36px;font-size:12px}.devdd .sens{margin:0 0 6px}
 .devp h4{margin:0 0 6px;font:400 15px 'Lilita One',system-ui,sans-serif;color:#39ff14;text-align:left}
 .devp .sens{margin:0 0 8px}.devp .sens input{accent-color:#39ff14}.devp .sens label{min-width:82px;text-align:left}
 .redeem{display:flex;gap:8px;margin-top:10px}
@@ -198,10 +201,6 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off">
     <div id="sw" role="group" aria-label="Pick your colour"></div>
     <div class="sens"><label for="sens">Mouse sensitivity</label><input type="range" id="sens" min="25" max="250" step="5"><b id="sensV">100%</b></div>
-    <div class="devp" id="devp" hidden><h4>Dev powers</h4>
-      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>
-      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div>
-      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>
     <div class="lvpick" id="lvpick"><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button></div>
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
@@ -214,7 +213,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 11:51 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 11:55 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
   </div>
 </div>
@@ -989,11 +988,17 @@ function renderShop() {
     const where = s.hol ? (ah && ah.id === s.hol ? 'In the ' + HOL[s.hol].name + ' chest' : 'Returns for ' + HOL[s.hol].name) : 'Find in a chest';
     let btn = on ? '<button class="eq" disabled>Equipped</button>' : have ? `<button data-eq="${s.id}">Equip</button>` : `<button disabled>${where}</button>`;
     if (have) btn += lv >= MAXLV ? '<button class="up" disabled>Max level</button>' : `<button class="up" data-up="${s.id}" ${store.coins < cost ? 'disabled' : ''}>Upgrade · ${cost}</button>`;
+    // dev skin: its power sliders fold out from a little arrow beside the upgrade button
+    if (have && s.id === 'dev') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb" data-dd aria-expanded="${devOpen}" aria-label="Dev power sliders">${devOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd" id="devp" ${devOpen ? '' : 'hidden'}><h4>Dev powers</h4>      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div>      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>`);
     const stars = have ? `<span class="lv">Level ${lv} of ${MAXLV}</span>` : '';
     return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-pv="${s.id}"></canvas><span class="tag" style="background:${RAR[s.r].col}">${RAR[s.r].name}</span><b>${s.name}</b>${stars}<small>${perkText(s.id, have ? lv : 1)}</small>${have ? upgradePreview(s.id) : ''}${btn}</div>`;
   }).join('');
   for (const c of $('skins').querySelectorAll('canvas')) drawSkinPreview(c, c.dataset.pv);
+  paintDev();
 }
+let devOpen = false;
+$('skins').addEventListener('click', e => { if (e.target.closest('[data-dd]')) { devOpen = !devOpen; renderShop(); } });
+$('skins').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k) devInput(e); });
 function rollChest(c) {
   let roll = Math.random() * 100, rar = 'common';
   for (const [r, v] of Object.entries(c.odds)) { rar = r; if ((roll -= v) < 0) break; }
@@ -1076,7 +1081,7 @@ $('redeem').addEventListener('submit', e => {
     for (const n of [1, 2, 3]) { const o = n === slot ? store : readSlot(n); if (o && Array.isArray(o.skins) && !o.skins.includes('dev')) { o.skins.push('dev'); if (n !== slot) try { localStorage.setItem(slotKey(n), JSON.stringify(o)); } catch (e2) {} } }
     if (!store.skins.includes('dev')) store.skins.push('dev');
     store.skin = 'dev'; save(); $('code').value = ''; refreshMenu(); paintOwner();
-    codeMsg(first ? 'Dev skin unlocked on this device and equipped! Set your powers with the green sliders.' : 'The dev skin is already unlocked here.', first);
+    codeMsg(first ? 'Dev skin unlocked on this device and equipped! Set its powers with the green arrow next to its upgrade button in the skin shop.' : 'The dev skin is already unlocked here.', first);
     return;
   }
   if (h === OWNER.h) { try { localStorage.setItem('tessera.owner', raw); } catch (e2) {} $('code').value = ''; paintOwner(); codeMsg('Owner code accepted. Your code list now shows on this device only.', true); return; }
@@ -1170,17 +1175,19 @@ function humanInput() {
 function paintDev() {
   const on = store.skin === 'dev' && store.skins.includes('dev'), m = devMax(slvOf('dev')), d = store.dev;
   d.spd = Math.min(m.spd, Math.max(100, d.spd | 0)); d.sh = Math.min(m.sh, Math.max(0, d.sh | 0)); d.inv = Math.min(m.inv, Math.max(0, d.inv | 0));
+  $('devp2').hidden = !on; // pause screen copy only while wearing it
   for (const sfx of ['', '2']) {
-    $('devp' + sfx).hidden = !on;
     for (const [k, id, unit] of [['spd', 'dSpd', '%'], ['sh', 'dSh', 's'], ['inv', 'dInv', '%']]) {
-      const el = $(id + sfx); el.max = m[k]; el.value = d[k]; $(id + 'V' + sfx).textContent = d[k] + unit;
+      const el = $(id + sfx); if (!el) continue;
+      el.max = m[k]; el.value = d[k]; $(id + 'V' + sfx).textContent = d[k] + unit;
     }
   }
 }
-for (const sfx of ['', '2']) for (const id of ['dSpd', 'dSh', 'dInv']) $(id + sfx).addEventListener('input', e => {
+function devInput(e) {
   store.dev[e.target.dataset.k] = +e.target.value; save(); paintDev();
   if (human && human.alive && store.skin === 'dev') { const d = store.dev; human.spd = d.spd / 100; human.inv = d.inv / 100; }
-});
+}
+for (const id of ['dSpd2', 'dSh2', 'dInv2']) $(id).addEventListener('input', devInput);
 function paintSlots() {
   $('slots').innerHTML = [1, 2, 3].map(n => {
     const o = n === slot ? store : readSlot(n);
