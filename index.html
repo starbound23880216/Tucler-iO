@@ -91,6 +91,11 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .stats b{display:block;font:400 24px/1.1 'Lilita One',system-ui,sans-serif;color:var(--gold)}
 .stats small{font-size:13px;opacity:.8}
 .keys{font-size:13px;opacity:.7;margin-top:14px}
+.huerow{display:flex;align-items:center;gap:10px;margin:-6px 0 14px;font-size:14px}
+.huerow input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:14px;border-radius:7px;background:linear-gradient(90deg,hsl(0 85% 62%),hsl(60 85% 62%),hsl(120 85% 62%),hsl(180 85% 62%),hsl(240 85% 62%),hsl(300 85% 62%),hsl(359 85% 62%));outline:none}
+.huerow input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #16132e;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
+.huerow input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #16132e;cursor:pointer}
+.huerow i{width:26px;height:26px;border-radius:8px;border:2px solid #fff;flex:none}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
 .slots button{padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:800 12px/1.3 'Nunito',system-ui,sans-serif;cursor:pointer}
 .slots button b{display:block;font:400 16px 'Lilita One',system-ui,sans-serif}
@@ -206,6 +211,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <div class="slots" id="slots" role="group" aria-label="Save slots"></div>
     <input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off">
     <div id="sw" role="group" aria-label="Pick your colour"></div>
+    <div class="huerow"><label for="hue">Any colour</label><input type="range" id="hue" min="0" max="359" step="1" aria-label="Colour slider"><i id="hueDot"></i></div>
     <div class="sens"><label for="sens">Mouse sensitivity</label><input type="range" id="sens" min="25" max="250" step="5"><b id="sensV">100%</b></div>
     <div class="lvpick" id="lvpick"><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button></div>
     <button class="go" id="play">Play level 1</button>
@@ -219,7 +225,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 12:00 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 12:42 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
   </div>
 </div>
@@ -404,6 +410,9 @@ const cellOf = (x, y) => ((y * K) | 0) * N + ((x * K) | 0);
 const ux = c => (c % N + .5) / K, uy = c => (((c / N) | 0) + .5) / K;
 const toCircle = (x, y, r) => { const dx = x - MC, dy = y - MC, d = Math.hypot(dx, dy); return d > r ? [MC + dx / d * r, MC + dy / d * r, true] : [x, y, false]; };
 
+const validCol = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+function hslHex(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
+function hueOf(c) { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; }
 const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
 const pack = ([r,g,b]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
 const mix = (h, t, k) => { const a = hex(h), b = hex(t); return '#' + a.map((v,i) => Math.round(v + (b[i]-v)*k).toString(16).padStart(2,'0')).join(''); };
@@ -615,7 +624,7 @@ function praiseGain(gain, pct) {
   if (ms) praise(ms[1], ms[2], ms[0] + '% of the board', 'ms');
 }
 function praiseRank(rank) {
-  if (rank === 1 && !praiseFlags.lead && players.filter(q => q && q.alive).length > 1) { praiseFlags.lead = 1; praise('You Took the Lead!', '#fee440', 'Number 1 on the board'); }
+  if (rank === 1 && !praiseFlags.lead && human.count / AREA > .03 && players.filter(q => q && q.alive).length > 1) { praiseFlags.lead = 1; praise('You Took the Lead!', '#fee440', 'Number 1 on the board'); }
 }
 
 function kill(p, killer, why) {
@@ -894,7 +903,8 @@ function startGame() {
   if (store.skin === 'dev') { const m = devMax(slvOf('dev')), d = store.dev;
     human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.shield0 = Math.min(m.sh, Math.max(0, +d.sh || 0)); human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; human.devSh = human.shield0;
     setTimeout(() => feed('Dev powers: ' + Math.round(human.spd * 100) + '% speed, ' + human.devSh + 's shield (refills each loop), ' + Math.round(human.inv * 100) + '% invisible'), 300); }
-  const rest = COLORS.filter(c => c !== human.col);
+  const hh = hueOf(human.col), far = c => { const d = Math.abs(hueOf(c) - hh); return Math.min(d, 360 - d) > 22; };
+  const rest = COLORS.filter(c => c !== human.col && far(c)).concat(COLORS.filter(c => c !== human.col && !far(c)));
   const names = NAMES.filter(n => n !== name).sort(() => Math.random() - .5);
   for (let i = 0; i < botsOf(lvl); i++) {
     const b = makePlayer(names[i % names.length], rest[i % rest.length], true, randomSkin()), D = diff(lvl);
@@ -1227,10 +1237,11 @@ function paintSlots() {
 }
 function applyStore() {
   if (!SKIN[store.skin]) store.skin = 'classic';
-  if (!store.col || !PICK.includes(store.col)) store.col = PICK[3];
+  if (!validCol(store.col)) store.col = PICK[3];
   playLvl = store.level;
   $('nm').value = store.name || '';
   for (const x of $('sw').children) x.setAttribute('aria-pressed', x.dataset.c === store.col);
+  paintHue();
   paintSens(); paintLogo(); refreshMenu();
   if (window.__tessera) window.__tessera.store = store;
 }
@@ -1262,14 +1273,25 @@ function paintSens() { const v = Math.round(mouseSens() * 100); for (const [i, t
 paintSens();
 for (const i of ['sens', 'sens2']) $(i).addEventListener('input', () => { store.sens = +$(i).value; paintSens(); save(); });
 $('nm').value = store.name || '';
-if (!store.col || !PICK.includes(store.col)) store.col = PICK[3];
+if (!validCol(store.col)) store.col = PICK[3];
 $('sw').innerHTML = PICK.map(c => `<button style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === store.col}" data-c="${c}"></button>`).join('');
 $('sw').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   store.col = b.dataset.c; save();
   for (const x of $('sw').children) x.setAttribute('aria-pressed', x === b);
-  paintLogo();
+  paintLogo(); paintHue();
 });
+// colour slider: any hue for your skin, trail and land
+$('hue').addEventListener('input', () => {
+  store.col = hslHex(+$('hue').value, 85, 62); save();
+  for (const x of $('sw').children) x.setAttribute('aria-pressed', false);
+  paintLogo(); paintHue(true);
+});
+function paintHue(fromSlider) {
+  if (!fromSlider) $('hue').value = Math.round(hueOf(store.col));
+  $('hueDot').style.background = store.col;
+}
+paintHue();
 function paintLogo() {
   const cols = [store.col, ...COLORS.filter(c => c !== store.col)];
   $('logo').innerHTML = 'Tucker_IO'.split('').map((ch, i) => `<i style="color:${cols[i % cols.length]}">${ch}</i>`).join('');
