@@ -91,6 +91,16 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .stats b{display:block;font:400 24px/1.1 'Lilita One',system-ui,sans-serif;color:var(--gold)}
 .stats small{font-size:13px;opacity:.8}
 .keys{font-size:13px;opacity:.7;margin-top:14px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.slots button{padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:800 12px/1.3 'Nunito',system-ui,sans-serif;cursor:pointer}
+.slots button b{display:block;font:400 16px 'Lilita One',system-ui,sans-serif}
+.slots button[aria-pressed="true"]{border-color:#4cc9f0;background:rgba(76,201,240,.16)}
+.lvpick{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px}
+.lvpick button{width:40px;height:36px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:400 24px/1 'Lilita One',system-ui,sans-serif;cursor:pointer}
+.lvpick button:disabled{opacity:.3;cursor:default}
+.lvpick span{min-width:150px;text-align:center;font-size:14px;font-weight:800}
+.newg{font-size:16px;min-height:38px;opacity:.85}
+.newg.warn{border-color:#ff5d8f;color:#ff5d8f;opacity:1}
 .meta{display:flex;justify-content:center;gap:18px;font-size:15px;margin-bottom:12px;flex-wrap:wrap}
 .meta b{font:400 20px 'Lilita One',sans-serif;color:var(--gold)}
 #skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0 4px}
@@ -167,11 +177,14 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <p>Leave home, draw a loop, come back. Everything inside the loop becomes yours. Own 100% of the round board, or knock out every rival, to clear a level.</p>
     <div id="hol" class="hol" hidden></div>
     <div class="meta"><span>Level <b id="mLvl">1</b></span><span><span class="coin"></span><b id="mCoins">0</b></span></div>
+    <div class="slots" id="slots" role="group" aria-label="Save slots"></div>
     <input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off">
     <div id="sw" role="group" aria-label="Pick your colour"></div>
     <div class="sens"><label for="sens">Mouse sensitivity</label><input type="range" id="sens" min="25" max="250" step="5"><b id="sensV">100%</b></div>
+    <div class="lvpick" id="lvpick"><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button></div>
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
+    <button class="go2 newg" id="newGame">New game in this slot</button>
     <div class="how">
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="2" y="6" width="18" height="18" rx="4" fill="#4cc9f0"/><path d="M20 15 C30 2 40 10 38 22" stroke="#a5e4f7" stroke-width="4" fill="none" stroke-linecap="round"/></svg>Leave home to draw a trail</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
@@ -365,11 +378,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 
 let players = [], human = null, mode = 'menu', paused = false, tNow = 0;
 let parts = [], floats = [], crates = [];
-let store = {};
-try { store = JSON.parse(localStorage.getItem('tessera') || '{}') || {}; } catch (e) { store = {}; }
-store.coins = store.coins | 0; store.level = Math.max(1, store.level | 0);
-if (!Array.isArray(store.skins)) store.skins = ['classic'];
-if (!store.slv || typeof store.slv !== 'object') store.slv = {};
+/* ---------- three save slots: slot 1 keeps the original key so old saves carry over ---------- */
+const slotKey = n => n === 1 ? 'tessera' : 'tessera.' + n;
+function readSlot(n) { try { const o = JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
+function normStore(o) {
+  o.coins = o.coins | 0; o.level = Math.max(1, o.level | 0);
+  if (!Array.isArray(o.skins)) o.skins = ['classic'];
+  if (!o.slv || typeof o.slv !== 'object') o.slv = {};
+  return o;
+}
+let slot = 1;
+try { slot = Math.min(3, Math.max(1, +localStorage.getItem('tessera.slot') || 1)); } catch (e) {}
+let store = normStore(readSlot(slot) || {});
+let playLvl = store.level;
 const MAXLV = 5;
 const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300 };
 const slvOf = id => Math.min(MAXLV, Math.max(1, store.slv[id] | 0));
@@ -414,7 +435,7 @@ function perkText(id, lv) {
   return s2[0].toUpperCase() + s2.slice(1);
 }
 if (!SKIN[store.skin]) store.skin = 'classic';
-const save = () => { try { localStorage.setItem('tessera', JSON.stringify(store)); } catch (e) {} };
+const save = () => { try { store.used = 1; localStorage.setItem(slotKey(slot), JSON.stringify(store)); localStorage.setItem('tessera.slot', slot); } catch (e) {} };
 let run = { coins: 0, mile: 0, minutes: 0 };
 
 let stamp = 0;
@@ -804,17 +825,22 @@ function startAttract() {
 function refreshMenu() {
   const h = activeHoliday(), hb = $('hol');
   hb.hidden = !h; if (h) { hb.textContent = 'The ' + h.name + ' chest is in the skin shop for ' + holidayDaysLeft(h) + ' more days.'; hb.style.background = h.body; }
-  const l = store.level;
-  $('mLvl').textContent = l; $('mCoins').textContent = store.coins;
+  playLvl = Math.min(Math.max(1, playLvl | 0), store.level);
+  const l = playLvl;
+  $('mLvl').textContent = store.level; $('mCoins').textContent = store.coins;
   for (const b of ['play', 'shopPlay']) $(b).textContent = 'Play level ' + l;
   $('again').textContent = 'Try level ' + l + ' again';
+  $('lvTxt').textContent = l < store.level ? 'Level ' + l + ' (beaten)' : 'Level ' + l + (store.level > 1 ? ' (newest)' : '');
+  $('lvDown').disabled = l <= 1; $('lvUp').disabled = l >= store.level;
+  $('lvpick').hidden = store.level <= 1;
+  paintSlots();
 }
 
 function startGame() {
   const name = ($('nm').value.trim() || 'You').slice(0, 14);
   store.name = name; save();
   resetWorld(); resetPraise();
-  const lvl = store.level;
+  const lvl = playLvl;
   human = makePlayer(name, store.col || PICK[3], false, store.skin);
   const rest = COLORS.filter(c => c !== human.col);
   const names = NAMES.filter(n => n !== name).sort(() => Math.random() - .5);
@@ -853,11 +879,12 @@ function gameOver(killer, why) {
 let clearWhy = 'land';
 function levelClear() {
   if (mode !== 'play') return;
-  const lvl = store.level, bonus = 100 + lvl * 25;
+  const lvl = playLvl, replay = lvl < store.level, bonus = Math.round((100 + lvl * 25) * (replay ? .5 : 1));
   earn(bonus);
   mode = 'won';
-  store.level = lvl + 1; save();
-  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : 'You claimed the whole board. ') + 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. Clear bonus: ' + bonus + ' coins.';
+  if (!replay) store.level = lvl + 1;
+  playLvl = lvl + 1; save();
+  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : 'You claimed the whole board. ') + 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ' + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
   $('cPct').textContent = (human.count / AREA * 100).toFixed(1) + '%';
   $('cKills').textContent = human.kills;
   $('cCoins').textContent = run.coins;
@@ -1016,6 +1043,45 @@ function humanInput() {
 }
 
 /* ---------- menu UI ---------- */
+function paintSlots() {
+  $('slots').innerHTML = [1, 2, 3].map(n => {
+    const o = n === slot ? store : readSlot(n);
+    const info = o && (o.used || o.level > 1 || o.coins > 0 || (o.skins && o.skins.length > 1)) ? 'Level ' + Math.max(1, o.level | 0) + ' · ' + (o.coins | 0) + ' coins' : 'Empty';
+    return `<button data-s="${n}" aria-pressed="${n === slot}"><b>Save ${n}</b>${info}</button>`;
+  }).join('');
+}
+function applyStore() {
+  if (!SKIN[store.skin]) store.skin = 'classic';
+  if (!store.col || !PICK.includes(store.col)) store.col = PICK[3];
+  playLvl = store.level;
+  $('nm').value = store.name || '';
+  for (const x of $('sw').children) x.setAttribute('aria-pressed', x.dataset.c === store.col);
+  paintSens(); paintLogo(); refreshMenu();
+  if (window.__tessera) window.__tessera.store = store;
+}
+$('slots').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const n = +b.dataset.s; if (n === slot) return;
+  save(); slot = n;
+  store = normStore(readSlot(n) || {});
+  try { localStorage.setItem('tessera.slot', slot); } catch (e) {}
+  applyStore();
+});
+$('lvDown').addEventListener('click', () => { playLvl--; refreshMenu(); });
+$('lvUp').addEventListener('click', () => { playLvl++; refreshMenu(); });
+let newGameT = null;
+$('newGame').addEventListener('click', () => {
+  const b = $('newGame');
+  if (!b.classList.contains('warn')) {
+    b.classList.add('warn'); b.textContent = 'Tap again to erase Save ' + slot;
+    clearTimeout(newGameT); newGameT = setTimeout(() => { b.classList.remove('warn'); b.textContent = 'New game in this slot'; }, 3000);
+    return;
+  }
+  clearTimeout(newGameT); b.classList.remove('warn'); b.textContent = 'New game in this slot';
+  store = normStore({ sens: store.sens });
+  try { localStorage.removeItem(slotKey(slot)); } catch (e) {}
+  applyStore();
+});
 function mouseSens() { const v = +store.sens; return v >= 25 && v <= 250 ? v / 100 : 1; }
 function paintSens() { const v = Math.round(mouseSens() * 100); for (const [i, t] of [['sens', 'sensV'], ['sens2', 'sensV2']]) { $(i).value = v; $(t).textContent = v + '%'; } }
 paintSens();
@@ -1528,7 +1594,7 @@ function hud() {
     $('pct').textContent = pct.toFixed(2) + '%';
     if (human.alive && mode === 'play') praiseRank(ranked.indexOf(human) + 1);
     $('sub').textContent = human.kills + (human.kills === 1 ? ' knockout' : ' knockouts') + (human.alive ? ' · #' + (ranked.indexOf(human) + 1) : '');
-    $('goalB').style.width = Math.min(100, pct / goalOf(store.level) * 100) + '%';
+    $('goalB').style.width = Math.min(100, pct / goalOf(playLvl) * 100) + '%';
     $('coinN').textContent = store.coins;
     const act = POWERS.filter(pw => pw.dur && (pw.id === 'freeze' ? 0 : human.fx[pw.id]) > 0);
     $('fx').innerHTML = act.map(pw => `<div class="pn" style="color:${pw.col}">${pw.name}<div class="bar"><i style="background:${pw.col};width:${human.fx[pw.id] / pw.dur * 100}%"></i></div></div>`).join('')
