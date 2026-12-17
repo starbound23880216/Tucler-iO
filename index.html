@@ -226,7 +226,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
   <div class="card wide">
     <h2>Skin shop</h2>
     <div class="meta"><span><span class="coin"></span><b id="shCoins">0</b> coins</span></div>
-    <p style="font-size:14px">Earn coins by claiming land (every 5%), knocking out rivals, opening coin crates, surviving each minute and clearing levels. Spend them on mystery chests: pricier chests have better odds of rare skins. A duplicate levels that skin up for free. You can also upgrade owned skins with coins: every level makes the perk 25% stronger, up to level 5.</p>
+    <p style="font-size:14px">Earn coins by claiming land (every 5%), knocking out rivals, opening coin crates, surviving each minute and clearing levels. Spend them on mystery chests: pricier chests have better odds of rare skins. Every skin stays in every draw, even ones you own. A repeat gives you back half of what the chest cost. You can also upgrade owned skins with coins: every level makes the perk 25% stronger, up to level 5.</p>
     <h3>Mystery chests</h3>
     <div id="chests"></div>
     <h3>Your collection <span id="colN"></span></h3>
@@ -954,9 +954,10 @@ function renderShop() {
 function rollChest(c) {
   let roll = Math.random() * 100, rar = 'common';
   for (const [r, v] of Object.entries(c.odds)) { rar = r; if ((roll -= v) < 0) break; }
-  const pool = SKINS.filter(s => s.r === rar && (rar !== 'holiday' || s.hol === c.hol)), fresh = pool.filter(s => !store.skins.includes(s.id));
-  const pick = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length || pool.length))];
-  return { skin: pick, dup: !fresh.length };
+  // every skin of the rolled rarity stays in the draw, owned or not
+  const pool = SKINS.filter(s => s.r === rar && (rar !== 'holiday' || s.hol === c.hol));
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  return { skin: pick, dup: store.skins.includes(pick.id) };
 }
 let revealT = null, revealSkin = null;
 function openChest(id) {
@@ -965,18 +966,16 @@ function openChest(id) {
   store.coins -= c.price;
   const res = rollChest(c);
   const rr2 = RAR[res.skin.r];
-  const sid = res.skin.id; let upgraded = false;
+  const sid = res.skin.id, back = Math.ceil(c.price / 2);
   if (!res.dup) store.skins.push(sid);
-  else if (slvOf(sid) < MAXLV) { store.slv[sid] = slvOf(sid) + 1; upgraded = true; }
-  else store.coins += rr2.refund;
+  else store.coins += back; // a repeat pays back half the chest price
   save();
   revealSkin = res.skin.id;
   $('rvStage').hidden = false; $('rvDone').hidden = true;
   const ch = $('rvChest'); drawChest(ch.getContext('2d'), 240, 200, c, false); ch.className = 'shake';
   $('rvTag').textContent = res.skin.hol ? HOL[res.skin.hol].name : rr2.name; $('rvTag').style.background = rr2.col;
   $('rvName').textContent = res.skin.name;
-  $('rvText').textContent = upgraded ? 'Duplicate! ' + res.skin.name + ' levelled up to ' + slvOf(sid) + '. ' + perkText(sid, slvOf(sid)) + '.'
-    : res.dup ? 'Already at max level, so it turns into ' + rr2.refund + ' coins.' : 'New skin! ' + perkText(sid, 1) + '.';
+  $('rvText').textContent = res.dup ? 'You already have ' + res.skin.name + ', so you get ' + back + ' coins back (half the chest price).' : 'New skin! ' + perkText(sid, 1) + '.';
   $('rvEquip').hidden = store.skin === sid;
   drawSkinPreview($('rvSkin'), res.skin.id);
   show('reveal');
