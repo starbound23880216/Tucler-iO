@@ -634,6 +634,7 @@ function kill(p, killer, why) {
 
 function capture(p) {
   const before = p.count;
+  if (p.devSh) p.fx.shield = Math.max(p.fx.shield, p.devSh); // dev shield refills every time you close a loop
   // crates sitting on land we don't own yet: if the loop swallows them, they pop open for us
   const pending = crates.filter(cr => own[cellOf(cr.x, cr.y)] !== p.id);
   for (const c of p.trail) { if (trl[c] === p.id) trl[c] = 0; setOwn(c, p.id); }
@@ -710,7 +711,9 @@ function enter(p, c) {
   if (t && t !== p.id) {
     const q = players[t];
     // bots mostly leave each other alone: a bot only cuts another bot while it's in a feud mood
-    if (!(q.fx.shield > 0) && !(p.bot && q.bot && !p.feud)) kill(q, p, 'cut');
+    // dev invisibility: a bot may cross your trail without noticing it
+    const unseen = q.inv && p.bot && Math.random() < q.inv;
+    if (!(q.fx.shield > 0) && !(p.bot && q.bot && !p.feud) && !unseen) kill(q, p, 'cut');
     if (!p.alive) return;
   }
   if (own[c] === p.id) { if (p.trail.length) capture(p); }
@@ -882,7 +885,8 @@ function startGame() {
   const lvl = playLvl;
   human = makePlayer(name, store.col || PICK[3], false, store.skin);
   if (store.skin === 'dev') { const m = devMax(slvOf('dev')), d = store.dev;
-    human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.shield0 = Math.min(m.sh, Math.max(0, +d.sh || 0)); human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; }
+    human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.shield0 = Math.min(m.sh, Math.max(0, +d.sh || 0)); human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; human.devSh = human.shield0;
+    setTimeout(() => feed('Dev powers: ' + Math.round(human.spd * 100) + '% speed, ' + human.devSh + 's shield (refills each loop), ' + Math.round(human.inv * 100) + '% invisible'), 300); }
   const rest = COLORS.filter(c => c !== human.col);
   const names = NAMES.filter(n => n !== name).sort(() => Math.random() - .5);
   for (let i = 0; i < botsOf(lvl); i++) {
@@ -1185,7 +1189,7 @@ function paintDev() {
 }
 function devInput(e) {
   store.dev[e.target.dataset.k] = +e.target.value; save(); paintDev();
-  if (human && human.alive && store.skin === 'dev') { const d = store.dev; human.spd = d.spd / 100; human.inv = d.inv / 100; }
+  if (human && human.alive && store.skin === 'dev') { const d = store.dev; human.spd = d.spd / 100; human.inv = d.inv / 100; human.devSh = human.shield0 = d.sh; human.fx.shield = d.sh; }
 }
 for (const id of ['dSpd2', 'dSh2', 'dInv2']) $(id).addEventListener('input', devInput);
 function paintSlots() {
@@ -1687,7 +1691,9 @@ function render() {
   for (const p of players) {
     if (!p || !p.alive || p.pts.length < 1) continue;
     const pts = p.pts.map(q => [OX + q[0]*S, OY + q[1]*S]); pts.push([OX + p.x*S, OY + p.y*S]);
+    if (p.inv) ctx.globalAlpha = Math.max(.2, 1 - p.inv * .8);
     strokeTrail(ctx, pts, p, S * .52, tNow);
+    ctx.globalAlpha = 1;
   }
   for (const p of players) if (p && p.alive) {
     const hx = OX + p.x * S, hy = OY + p.y * S;
