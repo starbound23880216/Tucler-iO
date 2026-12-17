@@ -100,6 +100,10 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .lvpick button{width:40px;height:36px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:400 24px/1 'Lilita One',system-ui,sans-serif;cursor:pointer}
 .lvpick button:disabled{opacity:.3;cursor:default}
 .lvpick span{min-width:150px;text-align:center;font-size:14px;font-weight:800}
+.devp{margin:0 0 12px;padding:8px 12px 2px;border-radius:12px;border:2px solid #39ff14;background:rgba(57,255,20,.06)}
+.devp[hidden]{display:none}
+.devp h4{margin:0 0 6px;font:400 15px 'Lilita One',system-ui,sans-serif;color:#39ff14;text-align:left}
+.devp .sens{margin:0 0 8px}.devp .sens input{accent-color:#39ff14}.devp .sens label{min-width:82px;text-align:left}
 .redeem{display:flex;gap:8px;margin-top:10px}
 .redeem input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:800 15px 'Nunito',system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px}
 .redeem button{padding:0 16px;border-radius:12px;border:0;background:#3ddc97;color:#10231a;font:400 17px 'Lilita One',system-ui,sans-serif;cursor:pointer}
@@ -194,6 +198,10 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off">
     <div id="sw" role="group" aria-label="Pick your colour"></div>
     <div class="sens"><label for="sens">Mouse sensitivity</label><input type="range" id="sens" min="25" max="250" step="5"><b id="sensV">100%</b></div>
+    <div class="devp" id="devp" hidden><h4>Dev powers</h4>
+      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>
+      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div>
+      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>
     <div class="lvpick" id="lvpick"><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button></div>
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
@@ -272,6 +280,10 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <p>Take a breather. Click or tap anywhere to resume.</p>
     <button class="go" id="resume">Resume</button>
     <div class="sens" style="margin:14px 0 0"><label for="sens2">Mouse sensitivity</label><input type="range" id="sens2" min="25" max="250" step="5"><b id="sensV2">100%</b></div>
+    <div class="devp" id="devp2" hidden><h4>Dev powers</h4>
+      <div class="sens"><label for="dSpd2">Speed</label><input type="range" id="dSpd2" min="100" step="5" data-k="spd"><b id="dSpdV2"></b></div>
+      <div class="sens"><label for="dSh2">Shield</label><input type="range" id="dSh2" min="0" step="1" data-k="sh"><b id="dShV2"></b></div>
+      <div class="sens"><label for="dInv2">Invisibility</label><input type="range" id="dInv2" min="0" step="5" data-k="inv"><b id="dInvV2"></b></div></div>
     <button class="go2" id="pfs">Full screen</button>
     <button class="go2" id="quit">Quit to menu</button>
   </div>
@@ -317,9 +329,10 @@ const SKINS = [
   { id: 'vampire', name: 'Vampire', r: 'holiday', hol: 'halloween', perk: '', spd: 1.25, shield0: 16 },
   { id: 'witch', name: 'Witch', r: 'holiday', hol: 'halloween', perk: '', durM: 2.5, turnM: 1.5, spd: 1.2 },
   { id: 'turkey', name: 'Turkey', r: 'holiday', hol: 'thanks', perk: '', coinM: 2.5, homeR: 6.5, spd: 1.15 },
+  { id: 'dev', name: 'Dev', r: 'dev', perk: '' },
   { id: 'comet', name: 'Comet', r: 'legendary', perk: '20% faster, power-ups last 50% longer, bigger starting land', spd: 1.2, turnM: 1.2, durM: 1.5, homeR: 5 },
 ];
-const RAR = { starter: { name: 'Starter', col: '#9aa0c8' }, common: { name: 'Common', col: '#b8c4d6', refund: 25 }, rare: { name: 'Rare', col: '#4cc9f0', refund: 50 }, epic: { name: 'Epic', col: '#c77dff', refund: 100 }, legendary: { name: 'Legendary', col: '#ffb000', refund: 200 }, holiday: { name: 'Holiday', col: '#ff6b81', refund: 250 } };
+const RAR = { starter: { name: 'Starter', col: '#9aa0c8' }, common: { name: 'Common', col: '#b8c4d6', refund: 25 }, rare: { name: 'Rare', col: '#4cc9f0', refund: 50 }, epic: { name: 'Epic', col: '#c77dff', refund: 100 }, legendary: { name: 'Legendary', col: '#ffb000', refund: 200 }, holiday: { name: 'Holiday', col: '#ff6b81', refund: 250 }, dev: { name: 'Dev', col: '#39ff14' } };
 // holiday calendar (month*100+day, inclusive); the shop sells that holiday's chest only inside its window
 const HOLIDAYS = [
   { id: 'newyear', name: 'New Year', from: 1226, to: 107, body: '#1d3557', trim: '#ffd23f' },
@@ -400,6 +413,10 @@ function readSlot(n) { try { const o = JSON.parse(localStorage.getItem(slotKey(n
 function normStore(o) {
   o.coins = o.coins | 0; o.level = Math.max(1, o.level | 0);
   if (!Array.isArray(o.skins)) o.skins = ['classic'];
+  const dev = (() => { try { return localStorage.getItem('tessera.dev') === '1'; } catch (e) { return false; } })();
+  if (dev && !o.skins.includes('dev')) o.skins.push('dev');
+  if (!dev) { o.skins = o.skins.filter(x => x !== 'dev'); if (o.skin === 'dev') o.skin = 'classic'; }
+  if (!o.dev || typeof o.dev !== 'object') o.dev = { spd: 100, sh: 0, inv: 0 };
   if (!o.slv || typeof o.slv !== 'object') o.slv = {};
   return o;
 }
@@ -408,7 +425,10 @@ try { slot = Math.min(3, Math.max(1, +localStorage.getItem('tessera.slot') || 1)
 let store = normStore(readSlot(slot) || {});
 let playLvl = store.level;
 const MAXLV = 5;
-const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300 };
+const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300, dev: 150 };
+/* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
+const devUnlocked = () => { try { return localStorage.getItem('tessera.dev') === '1'; } catch (e) { return false; } };
+const devMax = lv => ({ spd: 130 + 20 * (lv - 1), sh: 10 * lv, inv: 20 * lv });
 const slvOf = id => Math.min(MAXLV, Math.max(1, store.slv[id] | 0));
 const upCost = id => UPC[SKIN[id].r] * slvOf(id);
 // each skin level adds 25% to the skin's bonuses (level 5 doubles them)
@@ -423,6 +443,7 @@ function skinStats(id, lv) {
 }
 // stat rows for the upgrade preview: [label, text]
 function statRows(id, lv) {
+  if (id === 'dev') { const m = devMax(lv); return [['Speed slider max', m.spd + '%'], ['Shield slider max', m.sh + 's'], ['Invisibility max', m.inv + '%']]; }
   const o = skinStats(id, lv), t = [];
   if (o.spd) t.push(['Speed', '+' + Math.round((o.spd - 1) * 1000) / 10 + '%']);
   if (o.turnM) t.push(['Turning', '+' + Math.round((o.turnM - 1) * 100) + '%']);
@@ -439,6 +460,7 @@ function upgradePreview(id) {
   return `<table class="pv"><tr><th></th><th>Now</th><th>Lv ${lv + 1}</th></tr>${rows}</table>`;
 }
 function perkText(id, lv) {
+  if (id === 'dev') { const m = devMax(lv); return 'Dev sliders: speed up to ' + m.spd + '%, shield up to ' + m.sh + 's, invisibility up to ' + m.inv + '%'; }
   const o = skinStats(id, lv), t = [];
   if (o.spd) t.push(Math.round((o.spd - 1) * 100) + '% faster');
   if (o.turnM) t.push('sharper turns');
@@ -770,6 +792,7 @@ function think(p) {
   if (!(p.feudUntil > tNow)) { p.feud = Math.random() < .04; p.feudUntil = tNow + rand(5, 9); }
   if (tl < 14 * K && p.aggr > .15) for (const q of players) {
     if (!q || q === p || !q.alive || !q.trail.length || q.fx.shield > 0 || (q.bot && !p.feud)) continue;
+    if (q.inv && Math.random() < q.inv) continue; // invisible: bots may not notice your trail
     const reach = 4 + p.aggr * 8;
     for (let i = 0; i < q.trail.length; i += K) {
       const c = q.trail[i], x = ux(c), y = uy(c);
@@ -828,7 +851,7 @@ let startT = 0, camX = MC, camY = MC, camFollow = null, backTo = 'menu';
 const OVS = ['menu', 'over', 'clear', 'shop', 'paused', 'reveal'];
 function show(id) { for (const o of OVS) $(o).hidden = o !== id; $('hud').style.display = (id === null || id === 'paused') ? 'block' : 'none'; $('fs2').hidden = $('qrbtn').hidden = id === null || id === 'paused'; }
 
-function randomSkin() { return Math.random() < .5 ? 'classic' : SKINS[Math.floor(Math.random() * SKINS.length)].id; }
+function randomSkin() { const pool = SKINS.filter(s => s.r !== 'dev'); return Math.random() < .5 ? 'classic' : pool[Math.floor(Math.random() * pool.length)].id; }
 
 function startAttract() {
   resetWorld();
@@ -849,7 +872,7 @@ function refreshMenu() {
   $('lvTxt').textContent = l < store.level ? 'Level ' + l + ' (beaten)' : 'Level ' + l + (store.level > 1 ? ' (newest)' : '');
   $('lvDown').disabled = l <= 1; $('lvUp').disabled = l >= store.level;
   $('lvpick').hidden = store.level <= 1;
-  paintSlots();
+  paintSlots(); paintDev();
 }
 
 function startGame() {
@@ -858,6 +881,8 @@ function startGame() {
   resetWorld(); resetPraise();
   const lvl = playLvl;
   human = makePlayer(name, store.col || PICK[3], false, store.skin);
+  if (store.skin === 'dev') { const m = devMax(slvOf('dev')), d = store.dev;
+    human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.shield0 = Math.min(m.sh, Math.max(0, +d.sh || 0)); human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; }
   const rest = COLORS.filter(c => c !== human.col);
   const names = NAMES.filter(n => n !== name).sort(() => Math.random() - .5);
   for (let i = 0; i < botsOf(lvl); i++) {
@@ -953,9 +978,10 @@ function renderShop() {
     : Object.entries(c.odds).map(([r, v]) => `<li><span style="color:${RAR[r].col}">${RAR[r].name}</span><span>${v}%</span></li>`).join('')
   }</ul><button data-open="${c.id}" ${store.coins < c.price ? 'disabled' : ''}>${c.price} coins</button></div>`).join('');
   for (const cv2 of $('chests').querySelectorAll('canvas')) drawChest(cv2.getContext('2d'), 240, 200, SC.find(c => c.id === cv2.dataset.ch), false);
-  const owned = SKINS.filter(s => store.skins.includes(s.id)).length;
-  $('colN').textContent = owned + ' of ' + SKINS.length;
-  $('skins').innerHTML = SKINS.map(s => {
+  const LIST = SKINS.filter(s => s.r !== 'dev' || store.skins.includes('dev'));
+  const owned = LIST.filter(s => store.skins.includes(s.id)).length;
+  $('colN').textContent = owned + ' of ' + LIST.length;
+  $('skins').innerHTML = LIST.map(s => {
     const have = store.skins.includes(s.id), on = store.skin === s.id;
     const lv = slvOf(s.id), cost = upCost(s.id);
     const ah = activeHoliday();
@@ -1022,7 +1048,7 @@ const CODES = {
   'pq9esl': { chest: 'holiday', coins: 800 },
 };
 // owner device: a private owner code unlocks the code list, only on the device it was typed on
-const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlfw==' };
+const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlDp+x5DI57uoVQOYuBQNP0/YYnjL5sUgneitJZQ7xeSc8BuzIlaBci3L43xiG' };
 function ownerList() {
   let pass = ''; try { pass = localStorage.getItem('tessera.owner') || ''; } catch (e) {}
   if (!pass || codeHash(pass) !== OWNER.h) return null;
@@ -1044,6 +1070,14 @@ $('redeem').addEventListener('submit', e => {
   const raw = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!raw) return;
   const h = codeHash(raw), prize = CODES[h];
+  if (h === 'm17gj1') {
+    let first = false; try { first = localStorage.getItem('tessera.dev') !== '1'; localStorage.setItem('tessera.dev', '1'); } catch (e2) {}
+    for (const n of [1, 2, 3]) { const o = n === slot ? store : readSlot(n); if (o && Array.isArray(o.skins) && !o.skins.includes('dev')) { o.skins.push('dev'); if (n !== slot) try { localStorage.setItem(slotKey(n), JSON.stringify(o)); } catch (e2) {} } }
+    if (!store.skins.includes('dev')) store.skins.push('dev');
+    store.skin = 'dev'; save(); $('code').value = ''; refreshMenu(); paintOwner();
+    codeMsg(first ? 'Dev skin unlocked on this device and equipped! Set your powers with the green sliders.' : 'The dev skin is already unlocked here.', first);
+    return;
+  }
   if (h === OWNER.h) { try { localStorage.setItem('tessera.owner', raw); } catch (e2) {} $('code').value = ''; paintOwner(); codeMsg('Owner code accepted. Your code list now shows on this device only.', true); return; }
   let used = []; try { used = JSON.parse(localStorage.getItem('tessera.codes') || '[]'); } catch (e2) {}
   if (!Array.isArray(used)) used = [];
@@ -1132,6 +1166,20 @@ function humanInput() {
 }
 
 /* ---------- menu UI ---------- */
+function paintDev() {
+  const on = store.skin === 'dev' && store.skins.includes('dev'), m = devMax(slvOf('dev')), d = store.dev;
+  d.spd = Math.min(m.spd, Math.max(100, d.spd | 0)); d.sh = Math.min(m.sh, Math.max(0, d.sh | 0)); d.inv = Math.min(m.inv, Math.max(0, d.inv | 0));
+  for (const sfx of ['', '2']) {
+    $('devp' + sfx).hidden = !on;
+    for (const [k, id, unit] of [['spd', 'dSpd', '%'], ['sh', 'dSh', 's'], ['inv', 'dInv', '%']]) {
+      const el = $(id + sfx); el.max = m[k]; el.value = d[k]; $(id + 'V' + sfx).textContent = d[k] + unit;
+    }
+  }
+}
+for (const sfx of ['', '2']) for (const id of ['dSpd', 'dSh', 'dInv']) $(id + sfx).addEventListener('input', e => {
+  store.dev[e.target.dataset.k] = +e.target.value; save(); paintDev();
+  if (human && human.alive && store.skin === 'dev') { const d = store.dev; human.spd = d.spd / 100; human.inv = d.inv / 100; }
+});
 function paintSlots() {
   $('slots').innerHTML = [1, 2, 3].map(n => {
     const o = n === slot ? store : readSlot(n);
@@ -1369,6 +1417,7 @@ function drawHead(g, hx, hy, S, p, label) {
   }
   g.save(); g.translate(hx, hy); g.rotate(p.a);
   if (sk === 'ghost') g.globalAlpha = .72;
+  if (p.inv) g.globalAlpha = Math.max(.25, 1 - p.inv * .8);
   if (sk === 'kitty') {
     g.fillStyle = p.dark;
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-r*.55, s*r*.7); g.lineTo(r*.15, s*r*.9); g.lineTo(-r*.35, s*r*1.45); g.closePath(); g.fill(); }
@@ -1415,11 +1464,11 @@ function drawHead(g, hx, hy, S, p, label) {
     g.fillStyle = 'rgba(230,245,255,.8)';
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.45, s*r*1.05, r*.55, r*.32, s*.5, 0, 7); g.fill(); }
   }
-  const bc = sk === 'snowman' ? '#eef3ff' : p.col, bd = sk === 'snowman' ? '#a9b8d6' : p.dark;
+  const bc = sk === 'snowman' ? '#eef3ff' : sk === 'dev' ? '#0f1115' : p.col, bd = sk === 'snowman' ? '#a9b8d6' : sk === 'dev' ? '#1f7a12' : p.dark;
   g.fillStyle = bd; rr(g, -r, -r + S*.12, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
   g.fillStyle = bc; rr(g, -r, -r, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
-  g.lineWidth = Math.max(1.5, S * .1); g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
-  g.globalAlpha = 1;
+  g.lineWidth = Math.max(1.5, S * .1); g.strokeStyle = sk === 'dev' ? '#39ff14' : 'rgba(255,255,255,.85)'; g.stroke();
+  if (!p.inv) g.globalAlpha = 1;
   if (sk === 'cupid') { g.fillStyle = '#ff4d6d'; g.beginPath(); for (const s of [-1, 1]) { g.moveTo(-r*.45 + r*.28, s*r*.22); g.arc(-r*.45, s*r*.22, r*.28, 0, 7); } g.fill(); g.beginPath(); g.moveTo(-r*.75, -r*.4); g.lineTo(-r*.05, 0); g.lineTo(-r*.75, r*.4); g.closePath(); g.fill(); }
   if (sk === 'sparkler') { g.fillStyle = '#fff'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, rad = k % 2 ? r*.22 : r*.5; g.lineTo(-r*.4 + Math.cos(a)*rad, Math.sin(a)*rad); } g.closePath(); g.fill(); }
   if (sk === 'clover') { g.fillStyle = '#2b9348'; for (const a of [0, 2.1, 4.2]) { g.beginPath(); g.arc(-r*.4 + Math.cos(a)*r*.25, Math.sin(a)*r*.25, r*.24, 0, 7); g.fill(); } }
@@ -1435,6 +1484,12 @@ function drawHead(g, hx, hy, S, p, label) {
       g.fillStyle = '#16132e'; g.beginPath(); g.arc(r*.4, s*r*.82, r*.14, 0, 7); g.fill();
     }
     g.strokeStyle = '#16132e'; g.lineWidth = Math.max(1, S*.08); g.beginPath(); g.arc(r*.35, 0, r*.4, -1, 1); g.stroke();
+  } else if (sk === 'dev') {
+    // green terminal eyes and a code bracket on the back
+    g.fillStyle = '#39ff14';
+    for (const s of [-1, 1]) g.fillRect(r*.22, s*r*.38 - r*.14, r*.3, r*.28);
+    g.strokeStyle = '#39ff14'; g.lineWidth = Math.max(1, r*.12); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-r*.25, -r*.45); g.lineTo(-r*.6, 0); g.lineTo(-r*.25, r*.45); g.stroke();
   } else if (sk === 'robo') {
     g.fillStyle = '#16132e'; rr(g, r*.05, -r*.75, r*.75, r*1.5, r*.25); g.fill();
     g.fillStyle = '#7df9ff'; g.fillRect(r*.45, -r*.55, r*.14, r*1.1);
