@@ -108,6 +108,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .lvpick span{min-width:150px;text-align:center;font-size:14px;font-weight:800}
 .devp{margin:0 0 12px;padding:8px 12px 2px;border-radius:12px;border:2px solid #39ff14;background:rgba(57,255,20,.06)}
 .devp[hidden]{display:none}
+.devp.frp{border-color:#ff8fc7;background:rgba(255,143,199,.07)}.devp.frp h4{color:#ff8fc7}.devp.frp .sens input{accent-color:#ff8fc7}
+.sk button.ddb.fdb{background:#8a2f5e;color:#ffd1e8;border-color:#ff8fc7}
 .pup{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-align:left;font-size:13px}
 .pup .ph{display:flex;align-items:center;gap:10px}.pup canvas{width:48px;height:48px;flex:none}
 .pup b{font:400 17px 'Lilita One',system-ui,sans-serif}.pup small{display:block;opacity:.8}
@@ -226,7 +228,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 21:56 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 22:27 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
   </div>
 </div>
@@ -298,6 +300,8 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div class="sens"><label for="dSpd2">Speed</label><input type="range" id="dSpd2" min="100" step="5" data-k="spd"><b id="dSpdV2"></b></div>
       <div class="sens"><label for="dSh2">Shield</label><input type="range" id="dSh2" min="0" step="1" data-k="sh"><b id="dShV2"></b></div>
       <div class="sens"><label for="dInv2">Invisibility</label><input type="range" id="dInv2" min="0" step="5" data-k="inv"><b id="dInvV2"></b></div></div>
+    <div class="devp frp" id="frp2" hidden><h4>Friend speed</h4>
+      <div class="sens"><label for="fSpd2">Speed</label><input type="range" id="fSpd2" min="100" step="5"><b id="fSpdV2"></b></div></div>
     <button class="go2" id="pfs">Full screen</button>
     <button class="go2" id="quit">Quit to menu</button>
   </div>
@@ -344,9 +348,16 @@ const SKINS = [
   { id: 'witch', name: 'Witch', r: 'holiday', hol: 'halloween', perk: '', durM: 2.5, turnM: 1.5, spd: 1.2 },
   { id: 'turkey', name: 'Turkey', r: 'holiday', hol: 'thanks', perk: '', coinM: 2.5, homeR: 6.5, spd: 1.15 },
   { id: 'dev', name: 'Dev', r: 'dev', perk: '' },
+  { id: 'friend', name: 'Friend', r: 'friend', perk: '' },
+  { id: 'penguin', name: 'Penguin', r: 'common', perk: '', spd: 1.05, homeR: 3.5 },
+  { id: 'fox', name: 'Fox', r: 'common', perk: '', spd: 1.08, turnM: 1.1 },
+  { id: 'knight', name: 'Knight', r: 'rare', perk: '', shield0: 10, spd: 1.05 },
+  { id: 'cactus', name: 'Cactus', r: 'rare', perk: '', homeR: 4.5, shield0: 6 },
+  { id: 'lava', name: 'Lava', r: 'epic', perk: '', spd: 1.15, durM: 1.6 },
+  { id: 'galaxy', name: 'Galaxy', r: 'legendary', perk: '', spd: 1.2, coinM: 1.5, shield0: 8 },
   { id: 'comet', name: 'Comet', r: 'legendary', perk: '20% faster, power-ups last 50% longer, bigger starting land', spd: 1.2, turnM: 1.2, durM: 1.5, homeR: 5 },
 ];
-const RAR = { starter: { name: 'Starter', col: '#9aa0c8' }, common: { name: 'Common', col: '#b8c4d6', refund: 25 }, rare: { name: 'Rare', col: '#4cc9f0', refund: 50 }, epic: { name: 'Epic', col: '#c77dff', refund: 100 }, legendary: { name: 'Legendary', col: '#ffb000', refund: 200 }, holiday: { name: 'Holiday', col: '#ff6b81', refund: 250 }, dev: { name: 'Dev', col: '#39ff14' } };
+const RAR = { starter: { name: 'Starter', col: '#9aa0c8' }, common: { name: 'Common', col: '#b8c4d6', refund: 25 }, rare: { name: 'Rare', col: '#4cc9f0', refund: 50 }, epic: { name: 'Epic', col: '#c77dff', refund: 100 }, legendary: { name: 'Legendary', col: '#ffb000', refund: 200 }, holiday: { name: 'Holiday', col: '#ff6b81', refund: 250 }, dev: { name: 'Dev', col: '#39ff14' }, friend: { name: 'Friend', col: '#ff8fc7' } };
 // holiday calendar (month*100+day, inclusive); the shop sells that holiday's chest only inside its window
 const HOLIDAYS = [
   { id: 'newyear', name: 'New Year', from: 1226, to: 107, body: '#1d3557', trim: '#ffd23f' },
@@ -434,6 +445,10 @@ function normStore(o) {
   if (dev && !o.skins.includes('dev')) o.skins.push('dev');
   if (!dev) { o.skins = o.skins.filter(x => x !== 'dev'); if (o.skin === 'dev') o.skin = 'classic'; }
   if (!o.dev || typeof o.dev !== 'object') o.dev = { spd: 100, sh: 0, inv: 0 };
+  const fr = (() => { try { return localStorage.getItem('tessera.friend') === '1'; } catch (e) { return false; } })();
+  if (fr && !o.skins.includes('friend')) o.skins.push('friend');
+  if (!fr) { o.skins = o.skins.filter(x => x !== 'friend'); if (o.skin === 'friend') o.skin = 'classic'; }
+  o.fspd = Math.max(100, o.fspd | 0) || 100;
   if (!o.slv || typeof o.slv !== 'object') o.slv = {};
   return o;
 }
@@ -442,7 +457,9 @@ try { slot = Math.min(3, Math.max(1, +localStorage.getItem('tessera.slot') || 1)
 let store = normStore(readSlot(slot) || {});
 let playLvl = store.level;
 const MAXLV = 5;
-const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300, dev: 150 };
+const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300, dev: 150, friend: 120 };
+const SPECIAL = ['dev', 'friend']; // skins that only come from a code, unlocked per device
+const friendMax = lv => 130 + 20 * (lv - 1);
 /* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
 const devUnlocked = () => { try { return localStorage.getItem('tessera.dev') === '1'; } catch (e) { return false; } };
 const devMax = lv => ({ spd: 130 + 20 * (lv - 1), sh: 10 * lv, inv: 20 * lv });
@@ -460,6 +477,7 @@ function skinStats(id, lv) {
 }
 // stat rows for the upgrade preview: [label, text]
 function statRows(id, lv) {
+  if (id === 'friend') return [['Speed slider max', friendMax(lv) + '%']];
   if (id === 'dev') { const m = devMax(lv); return [['Speed slider max', m.spd + '%'], ['Shield slider max', m.sh + 's'], ['Invisibility max', m.inv + '%']]; }
   const o = skinStats(id, lv), t = [];
   if (o.spd) t.push(['Speed', '+' + Math.round((o.spd - 1) * 1000) / 10 + '%']);
@@ -477,6 +495,7 @@ function upgradePreview(id) {
   return `<table class="pv"><tr><th></th><th>Now</th><th>Lv ${lv + 1}</th></tr>${rows}</table>`;
 }
 function perkText(id, lv) {
+  if (id === 'friend') return 'Friend slider: speed up to ' + friendMax(lv) + '%';
   if (id === 'dev') { const m = devMax(lv); return 'Dev sliders: speed up to ' + m.spd + '%, shield up to ' + m.sh + 's, invisibility up to ' + m.inv + '%'; }
   const o = skinStats(id, lv), t = [];
   if (o.spd) t.push(Math.round((o.spd - 1) * 100) + '% faster');
@@ -871,7 +890,7 @@ let startT = 0, camX = MC, camY = MC, camFollow = null, backTo = 'menu';
 const OVS = ['menu', 'over', 'clear', 'shop', 'paused', 'reveal'];
 function show(id) { for (const o of OVS) $(o).hidden = o !== id; $('hud').style.display = (id === null || id === 'paused') ? 'block' : 'none'; $('fs2').hidden = $('qrbtn').hidden = id === null || id === 'paused'; }
 
-function randomSkin() { const pool = SKINS.filter(s => s.r !== 'dev'); return Math.random() < .5 ? 'classic' : pool[Math.floor(Math.random() * pool.length)].id; }
+function randomSkin() { const pool = SKINS.filter(s => !SPECIAL.includes(s.r)); return Math.random() < .5 ? 'classic' : pool[Math.floor(Math.random() * pool.length)].id; }
 
 function startAttract() {
   resetWorld();
@@ -892,7 +911,7 @@ function refreshMenu() {
   $('lvTxt').textContent = l < store.level ? 'Level ' + l + ' (beaten)' : 'Level ' + l + (store.level > 1 ? ' (newest)' : '');
   $('lvDown').disabled = l <= 1; $('lvUp').disabled = l >= store.level;
   $('lvpick').hidden = store.level <= 1;
-  paintSlots(); paintDev();
+  paintSlots(); paintDev(); paintFriend();
 }
 
 function startGame() {
@@ -901,6 +920,7 @@ function startGame() {
   resetWorld(); resetPraise();
   const lvl = playLvl;
   human = makePlayer(name, store.col || PICK[3], false, store.skin);
+  if (store.skin === 'friend') { human.spd = Math.min(friendMax(slvOf('friend')), store.fspd) / 100; setTimeout(() => feed('Friend speed: ' + Math.round(human.spd * 100) + '%'), 300); }
   if (store.skin === 'dev') { const m = devMax(slvOf('dev')), d = store.dev;
     human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.shield0 = Math.min(m.sh, Math.max(0, +d.sh || 0)); human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; human.devSh = human.shield0;
     setTimeout(() => feed('Dev powers: ' + Math.round(human.spd * 100) + '% speed, ' + human.devSh + 's shield (refills each loop), ' + Math.round(human.inv * 100) + '% invisible'), 300); }
@@ -970,9 +990,9 @@ $('pup').addEventListener('click', e => {
   if (human && human.alive) { // new stats take effect now
     const keep = { spd: human.spd, inv: human.inv, devSh: human.devSh };
     Object.assign(human, skinStats(id, slvOf(id)));
-    if (id === 'dev') Object.assign(human, keep);
+    if (id === 'dev' || id === 'friend') Object.assign(human, keep);
   }
-  $('coinN').textContent = store.coins; paintPauseUp(); paintDev(); refreshMenu();
+  $('coinN').textContent = store.coins; paintPauseUp(); paintDev(); paintFriend(); refreshMenu();
 });
 let pausedAt = 0;
 function setPause(v) {
@@ -1019,7 +1039,7 @@ function renderShop() {
     : Object.entries(c.odds).map(([r, v]) => `<li><span style="color:${RAR[r].col}">${RAR[r].name}</span><span>${v}%</span></li>`).join('')
   }</ul><button data-open="${c.id}" ${store.coins < c.price ? 'disabled' : ''}>${c.price} coins</button></div>`).join('');
   for (const cv2 of $('chests').querySelectorAll('canvas')) drawChest(cv2.getContext('2d'), 240, 200, SC.find(c => c.id === cv2.dataset.ch), false);
-  const LIST = SKINS.filter(s => s.r !== 'dev' || store.skins.includes('dev'));
+  const LIST = SKINS.filter(s => !SPECIAL.includes(s.r) || store.skins.includes(s.id));
   const owned = LIST.filter(s => store.skins.includes(s.id)).length;
   $('colN').textContent = owned + ' of ' + LIST.length;
   $('skins').innerHTML = LIST.map(s => {
@@ -1030,16 +1050,17 @@ function renderShop() {
     let btn = on ? '<button class="eq" disabled>Equipped</button>' : have ? `<button data-eq="${s.id}">Equip</button>` : `<button disabled>${where}</button>`;
     if (have) btn += lv >= MAXLV ? '<button class="up" disabled>Max level</button>' : `<button class="up" data-up="${s.id}" ${store.coins < cost ? 'disabled' : ''}>Upgrade · ${cost}</button>`;
     // dev skin: its power sliders fold out from a little arrow beside the upgrade button
+    if (have && s.id === 'friend') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb fdb" data-fd aria-expanded="${friendOpen}" aria-label="Friend speed slider">${friendOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd frp" ${friendOpen ? '' : 'hidden'}><h4>Friend speed</h4><div class="sens"><label for="fSpd">Speed</label><input type="range" id="fSpd" min="100" step="5" data-f="1"><b id="fSpdV"></b></div></div>`);
     if (have && s.id === 'dev') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb" data-dd aria-expanded="${devOpen}" aria-label="Dev power sliders">${devOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd" id="devp" ${devOpen ? '' : 'hidden'}><h4>Dev powers</h4>      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div>      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>`);
     const stars = have ? `<span class="lv">Level ${lv} of ${MAXLV}</span>` : '';
     return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-pv="${s.id}"></canvas><span class="tag" style="background:${RAR[s.r].col}">${RAR[s.r].name}</span><b>${s.name}</b>${stars}<small>${perkText(s.id, have ? lv : 1)}</small>${have ? upgradePreview(s.id) : ''}${btn}</div>`;
   }).join('');
   for (const c of $('skins').querySelectorAll('canvas')) drawSkinPreview(c, c.dataset.pv);
-  paintDev();
+  paintDev(); paintFriend();
 }
-let devOpen = false;
-$('skins').addEventListener('click', e => { if (e.target.closest('[data-dd]')) { devOpen = !devOpen; renderShop(); } });
-$('skins').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k) devInput(e); });
+let devOpen = false, friendOpen = false;
+$('skins').addEventListener('click', e => { if (e.target.closest('[data-dd]')) { devOpen = !devOpen; renderShop(); } if (e.target.closest('[data-fd]')) { friendOpen = !friendOpen; renderShop(); } });
+$('skins').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k) devInput(e); if (e.target.dataset && e.target.dataset.f) friendInput(e); });
 function rollChest(c) {
   let roll = Math.random() * 100, rar = 'common';
   for (const [r, v] of Object.entries(c.odds)) { rar = r; if ((roll -= v) < 0) break; }
@@ -1095,7 +1116,7 @@ const CODES = {
   'pq9esl': { chest: 'holiday', coins: 800 },
 };
 // owner device: a private owner code unlocks the code list, only on the device it was typed on
-const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlfw==' };
+const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlDp+x9jUz4OEDV/xIaWM0tb9M+DP7vUhjcixKZRPxNTE6CurJlbxejm+0j2z5bj4=' };
 function ownerList() {
   let pass = ''; try { pass = localStorage.getItem('tessera.owner') || ''; } catch (e) {}
   if (!pass || codeHash(pass) !== OWNER.h) return null;
@@ -1117,6 +1138,13 @@ $('redeem').addEventListener('submit', e => {
   const raw = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!raw) return;
   const h = codeHash(raw), prize = CODES[h];
+  if (h === 'xn4sdo') {
+    let first = false; try { first = localStorage.getItem('tessera.friend') !== '1'; localStorage.setItem('tessera.friend', '1'); } catch (e2) {}
+    for (const n of [1, 2, 3]) { const o = n === slot ? store : readSlot(n); if (o && Array.isArray(o.skins) && !o.skins.includes('friend')) { o.skins.push('friend'); if (n !== slot) try { localStorage.setItem(slotKey(n), JSON.stringify(o)); } catch (e2) {} } }
+    store.skin = 'friend'; save(); $('code').value = ''; refreshMenu(); paintOwner();
+    codeMsg(first ? 'Friend skin unlocked and equipped! Set its speed with the pink arrow next to its upgrade button in the skin shop.' : 'The Friend skin is already unlocked here.', first);
+    return;
+  }
   if (h === OWNER.h) { try { localStorage.setItem('tessera.owner', raw); } catch (e2) {} $('code').value = ''; paintOwner(); codeMsg('Owner code accepted. Your code list now shows on this device only.', true); return; }
   let used = []; try { used = JSON.parse(localStorage.getItem('tessera.codes') || '[]'); } catch (e2) {}
   if (!Array.isArray(used)) used = [];
@@ -1216,11 +1244,22 @@ function paintDev() {
     }
   }
 }
+function paintFriend() {
+  const on = store.skin === 'friend' && store.skins.includes('friend'), mx = friendMax(slvOf('friend'));
+  store.fspd = Math.min(mx, Math.max(100, store.fspd | 0));
+  $('frp2').hidden = !on;
+  for (const sfx of ['', '2']) { const el = $('fSpd' + sfx); if (!el) continue; el.max = mx; el.value = store.fspd; $('fSpdV' + sfx).textContent = store.fspd + '%'; }
+}
+function friendInput(e) {
+  store.fspd = +e.target.value; save(); paintFriend();
+  if (human && human.alive && store.skin === 'friend') human.spd = store.fspd / 100;
+}
 function devInput(e) {
   store.dev[e.target.dataset.k] = +e.target.value; save(); paintDev();
   if (human && human.alive && store.skin === 'dev') { const d = store.dev; human.spd = d.spd / 100; human.inv = d.inv / 100; human.devSh = human.shield0 = d.sh; human.fx.shield = d.sh; }
 }
 for (const id of ['dSpd2', 'dSh2', 'dInv2']) $(id).addEventListener('input', devInput);
+$('fSpd2').addEventListener('input', friendInput);
 function paintSlots() {
   $('slots').innerHTML = [1, 2, 3].map(n => {
     const o = n === slot ? store : readSlot(n);
@@ -1471,6 +1510,15 @@ function drawHead(g, hx, hy, S, p, label) {
   g.save(); g.translate(hx, hy); g.rotate(p.a);
   if (sk === 'ghost') g.globalAlpha = .72;
   if (p.inv) g.globalAlpha = Math.max(.25, 1 - p.inv * .8);
+  if (sk === 'fox') {
+    g.fillStyle = p.dark;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(r*.1, s*r*.6); g.lineTo(r*.75, s*r*.75); g.lineTo(r*.25, s*r*1.45); g.closePath(); g.fill(); }
+    g.fillStyle = p.col; g.beginPath(); g.ellipse(-r*1.35, 0, r*.6, r*.35, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-r*1.75, 0, r*.25, r*.22, 0, 0, 7); g.fill();
+  }
+  if (sk === 'knight') { g.fillStyle = '#e63946'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(-r*1.05 - k*r*.18, 0, r*.35, r*.16 + k*r*.03, 0, 0, 7); g.fill(); } }
+  if (sk === 'penguin') { g.fillStyle = '#ffb000'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.9, s*r*.55, r*.35, r*.18, s*.5, 0, 7); g.fill(); } }
+  if (sk === 'friend') { g.fillStyle = 'rgba(255,255,255,.85)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.4, s*r*1.12, r*.55, r*.28, s*.6, 0, 7); g.fill(); } }
   if (sk === 'kitty') {
     g.fillStyle = p.dark;
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-r*.55, s*r*.7); g.lineTo(r*.15, s*r*.9); g.lineTo(-r*.35, s*r*1.45); g.closePath(); g.fill(); }
@@ -1517,7 +1565,8 @@ function drawHead(g, hx, hy, S, p, label) {
     g.fillStyle = 'rgba(230,245,255,.8)';
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.45, s*r*1.05, r*.55, r*.32, s*.5, 0, 7); g.fill(); }
   }
-  const bc = sk === 'snowman' ? '#eef3ff' : sk === 'dev' ? '#0f1115' : p.col, bd = sk === 'snowman' ? '#a9b8d6' : sk === 'dev' ? '#1f7a12' : p.dark;
+  const BODY = { snowman: ['#eef3ff', '#a9b8d6'], dev: ['#0f1115', '#1f7a12'], penguin: ['#22243a', '#0d0e1a'], lava: ['#3b1612', '#1c0a08'], galaxy: ['#1c1450', '#0b0726'], cactus: ['#3fa34d', '#24662e'] }[sk];
+  const bc = BODY ? BODY[0] : p.col, bd = BODY ? BODY[1] : p.dark;
   g.fillStyle = bd; rr(g, -r, -r + S*.12, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
   g.fillStyle = bc; rr(g, -r, -r, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
   g.lineWidth = Math.max(1.5, S * .1); g.strokeStyle = sk === 'dev' ? '#39ff14' : 'rgba(255,255,255,.85)'; g.stroke();
@@ -1529,6 +1578,13 @@ function drawHead(g, hx, hy, S, p, label) {
   if (sk === 'panda') { g.fillStyle = '#1b1838'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(r*.3, s*r*.38, r*.38, r*.3, s*.4, 0, 7); g.fill(); } }
   if (sk === 'pirate') { g.fillStyle = '#e63946'; rr(g, -r, -r, r*.75, 2*r, r*.4); g.fill(); g.fillStyle = '#fff'; for (const [a1, b1] of [[-.6, -.5], [-.45, .3], [-.75, .6]]) { g.beginPath(); g.arc(a1*r, b1*r, r*.08, 0, 7); g.fill(); } }
   if (sk === 'bee') { g.fillStyle = '#1b1838'; g.fillRect(-r*.7, -r*.97, r*.32, r*1.94); g.fillRect(-r*.1, -r*.97, r*.32, r*1.94); }
+  if (sk === 'penguin') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(r*.15, 0, r*.72, r*.78, 0, 0, 7); g.fill(); g.fillStyle = '#ffb000'; g.beginPath(); g.moveTo(r*.75, -r*.18); g.lineTo(r*1.25, 0); g.lineTo(r*.75, r*.18); g.closePath(); g.fill(); }
+  if (sk === 'fox') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(r, -r*.5); g.lineTo(r*.3, 0); g.lineTo(r, r*.5); g.closePath(); g.fill(); }
+  if (sk === 'cactus') { g.strokeStyle = '#f4f1de'; g.lineWidth = Math.max(1, r*.07); for (const [a1, b1] of [[-.6, -.6], [-.6, .6], [0, -.85], [0, .85], [-.85, 0], [.6, -.7], [.6, .7]]) { g.beginPath(); g.moveTo(a1*r, b1*r); g.lineTo(a1*r*1.25 - (a1 ? 0 : r*.05), b1*r*1.25); g.stroke(); } g.fillStyle = '#ff5d8f'; g.beginPath(); g.arc(-r*.55, 0, r*.2, 0, 7); g.fill(); }
+  if (sk === 'lava') { g.strokeStyle = '#ff7b1a'; g.lineWidth = Math.max(1, r*.12); g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-r*.9, -r*.5); g.lineTo(-r*.4, -r*.1); g.lineTo(-r*.6, r*.35); g.lineTo(-r*.1, r*.8); g.moveTo(-r*.4, -r*.1); g.lineTo(r*.05, -r*.7); g.stroke(); }
+  if (sk === 'galaxy') { g.fillStyle = '#fff'; for (const [a1, b1, z] of [[-.7, -.5, .09], [-.3, .6, .07], [-.75, .3, .05], [.05, -.75, .06], [-.2, -.2, .05], [.55, .75, .05]]) { g.beginPath(); g.arc(a1*r, b1*r, z*r, 0, 7); g.fill(); } g.fillStyle = 'rgba(199,125,255,.45)'; g.beginPath(); g.ellipse(-r*.3, 0, r*.6, r*.22, -.6, 0, 7); g.fill(); }
+  if (sk === 'knight') { g.fillStyle = '#c9d1dc'; rr(g, r*.05, -r*.85, r*.8, r*1.7, r*.25); g.fill(); g.fillStyle = '#16132e'; g.fillRect(r*.38, -r*.6, r*.14, r*1.2); }
+  if (sk === 'friend') { g.fillStyle = '#ff4d8d'; g.beginPath(); g.moveTo(-r*.45, r*.3); g.bezierCurveTo(-r*1.05, -r*.05, -r*.75, -r*.6, -r*.45, -r*.25); g.bezierCurveTo(-r*.15, -r*.6, r*.15, -r*.05, -r*.45, r*.3); g.fill(); }
   if (sk === 'frog') {
     for (const s of [-1, 1]) {
       g.fillStyle = p.col; g.beginPath(); g.arc(r*.25, s*r*.82, r*.42, 0, 7); g.fill();
@@ -1550,7 +1606,7 @@ function drawHead(g, hx, hy, S, p, label) {
     g.fillStyle = '#ff5d73'; g.beginPath(); g.arc(-r*1.55, 0, r*.2, 0, 7); g.fill();
   } else {
     if (sk === 'ninja') { g.fillStyle = '#1b1838'; g.fillRect(-r*.1, -r, r*.75, 2*r); }
-    for (const s of [-1, 1]) {
+    if (sk !== 'knight') for (const s of [-1, 1]) {
       g.fillStyle = '#fff'; g.beginPath();
       if (sk === 'ninja') g.ellipse(r*.32, s*r*.4, r*.22, r*.13, 0, 0, 7); else g.arc(r*.32, s*r*.38, r*(sk === 'ghost' ? .32 : .27), 0, 7);
       g.fill();
