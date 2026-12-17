@@ -103,6 +103,13 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .redeem{display:flex;gap:8px;margin-top:10px}
 .redeem input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:800 15px 'Nunito',system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px}
 .redeem button{padding:0 16px;border-radius:12px;border:0;background:#3ddc97;color:#10231a;font:400 17px 'Lilita One',system-ui,sans-serif;cursor:pointer}
+.owner{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px dashed #ffb703;background:rgba(255,183,3,.08);text-align:left;font-size:13px}
+.owner h3{margin:0 0 6px;font:400 16px 'Lilita One',system-ui,sans-serif;color:#ffb703}
+.owner li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.owner ul{list-style:none;margin:0 0 8px;padding:0}
+.owner code{font-weight:800;letter-spacing:1px;color:#fff}
+.owner .u{opacity:.5;text-decoration:line-through}
+.owner button{border:0;background:none;color:#ffb703;font:800 12px 'Nunito',system-ui,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
 .codemsg{margin-top:8px;font-size:14px;font-weight:800}
 .codemsg.ok{color:#3ddc97}.codemsg.bad{color:#ff5d8f}
 .newg{font-size:16px;min-height:38px;opacity:.85}
@@ -193,6 +200,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <button class="go2 newg" id="newGame">New game in this slot</button>
     <form class="redeem" id="redeem" autocomplete="off"><input id="code" maxlength="20" placeholder="Got a code? Type it here" aria-label="Redeem code" autocapitalize="characters" spellcheck="false"><button id="codeGo">Redeem</button></form>
     <div class="codemsg" id="codemsg" hidden></div>
+    <div class="owner" id="ownerCodes" hidden></div>
     <div class="how">
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="2" y="6" width="18" height="18" rx="4" fill="#4cc9f0"/><path d="M20 15 C30 2 40 10 38 22" stroke="#a5e4f7" stroke-width="4" fill="none" stroke-linecap="round"/></svg>Leave home to draw a trail</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
@@ -1007,18 +1015,36 @@ $('rvBack').addEventListener('click', () => { renderShop(); refreshMenu(); show(
 // codes are stored as hashes so they can't be read straight out of the page
 const codeHash = t => { let h = 0x811c9dc5; for (const ch of 'tk|' + t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
 const CODES = {
-  [codeHash('TUCKERIO')]: { coins: 250 },
-  [codeHash('BIGMONEY')]: { coins: 1000 },
-  [codeHash('GOLDRUSH')]: { chest: 'gold' },
-  [codeHash('COSMICFREE')]: { chest: 'cosmic' },
-  [codeHash('JINGLE26')]: { chest: 'holiday', coins: 800 },
+  '1564gva': { coins: 250 },
+  '1lhl9qq': { coins: 1000 },
+  '1dx9glw': { chest: 'gold' },
+  '1f56jfk': { chest: 'cosmic' },
+  'pq9esl': { chest: 'holiday', coins: 800 },
 };
+// owner device: a private owner code unlocks the code list, only on the device it was typed on
+const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlfw==' };
+function ownerList() {
+  let pass = ''; try { pass = localStorage.getItem('tessera.owner') || ''; } catch (e) {}
+  if (!pass || codeHash(pass) !== OWNER.h) return null;
+  let a = 0x811c9dc5; for (const ch of 'key|' + pass) { a ^= ch.charCodeAt(0); a = Math.imul(a, 0x01000193) >>> 0; }
+  const nx = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) & 255; };
+  try { const raw = atob(OWNER.blob), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i) ^ nx(); return JSON.parse(new TextDecoder().decode(u)); } catch (e) { return null; }
+}
+function paintOwner() {
+  const list = ownerList(), box = $('ownerCodes');
+  box.hidden = !list; if (!list) return;
+  let used = []; try { used = JSON.parse(localStorage.getItem('tessera.codes') || '[]'); } catch (e) {}
+  box.innerHTML = '<h3>Your codes (only shown on this device)</h3><ul>' + list.map(([c, d]) => `<li class="${used.includes(codeHash(c)) ? 'u' : ''}"><code>${esc(c)}</code><span>${esc(d)}${used.includes(codeHash(c)) ? ' · used here' : ''}</span></li>`).join('') + '</ul><button id="ownerOff">Hide codes on this device</button>';
+  $('ownerOff').onclick = () => { try { localStorage.removeItem('tessera.owner'); } catch (e) {} paintOwner(); };
+}
+paintOwner();
 function codeMsg(t, ok) { const m = $('codemsg'); m.hidden = false; m.textContent = t; m.className = 'codemsg ' + (ok ? 'ok' : 'bad'); }
 $('redeem').addEventListener('submit', e => {
   e.preventDefault();
   const raw = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!raw) return;
   const h = codeHash(raw), prize = CODES[h];
+  if (h === OWNER.h) { try { localStorage.setItem('tessera.owner', raw); } catch (e2) {} $('code').value = ''; paintOwner(); codeMsg('Owner code accepted. Your code list now shows on this device only.', true); return; }
   let used = []; try { used = JSON.parse(localStorage.getItem('tessera.codes') || '[]'); } catch (e2) {}
   if (!Array.isArray(used)) used = [];
   if (!prize) { codeMsg('That code doesn\'t exist. Check the spelling.', false); return; }
@@ -1028,10 +1054,10 @@ $('redeem').addEventListener('submit', e => {
   const hol = prize.chest === 'holiday' ? activeHoliday() : null;
   if (prize.chest && (prize.chest !== 'holiday' || hol)) {
     if (prize.chest !== 'holiday' && prize.coins) store.coins += prize.coins;
-    save(); codeMsg('Code accepted! Opening your free chest...', true);
+    save(); paintOwner(); codeMsg('Code accepted! Opening your free chest...', true);
     openChest(prize.chest, true);
   } else {
-    store.coins += prize.coins | 0; save(); refreshMenu();
+    store.coins += prize.coins | 0; save(); refreshMenu(); paintOwner();
     codeMsg('Code accepted! +' + (prize.coins | 0) + ' coins' + (prize.chest === 'holiday' ? ' (no holiday chest right now, so you get coins instead)' : '') + '.', true);
   }
 });
