@@ -125,6 +125,9 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .redeem input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:800 15px 'Nunito',system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px}
 .redeem button{padding:0 16px;border-radius:12px;border:0;background:#3ddc97;color:#10231a;font:400 17px 'Lilita One',system-ui,sans-serif;cursor:pointer}
 .owner{margin-top:10px;padding:10px 12px;border-radius:12px;border:2px dashed #ffb703;background:rgba(255,183,3,.08);text-align:left;font-size:13px}
+.owner .ohead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.owner.min h3{margin:0}
+.owner .ohead button{text-decoration:none;border:1px solid #ffb703;border-radius:8px;padding:3px 8px;white-space:nowrap}
 .owner h3{margin:0 0 6px;font:400 16px 'Lilita One',system-ui,sans-serif;color:#ffb703}
 .owner li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .owner ul{list-style:none;margin:0 0 8px;padding:0}
@@ -234,7 +237,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 23:18 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 23:33 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
   </div>
 </div>
@@ -1181,8 +1184,12 @@ function paintOwner() {
   const list = ownerList(), box = $('ownerCodes');
   box.hidden = !list; if (!list) return;
   let used = []; try { used = JSON.parse(localStorage.getItem('tessera.codes') || '[]'); } catch (e) {}
-  box.innerHTML = '<h3>Your codes (only shown on this device)</h3><ul>' + list.map(([c, d]) => `<li class="${used.includes(codeHash(c)) ? 'u' : ''}"><code>${esc(c)}</code><span>${esc(d)}${used.includes(codeHash(c)) ? ' · used here' : ''}</span></li>`).join('') + '</ul><button id="ownerOff">Hide codes on this device</button>';
-  $('ownerOff').onclick = () => { try { localStorage.removeItem('tessera.owner'); } catch (e) {} paintOwner(); };
+  let min = false; try { min = localStorage.getItem('tessera.ownerMin') === '1'; } catch (e) {}
+  const head = `<div class="ohead"><h3>Your codes (only shown on this device)</h3><button id="ownerMin" aria-expanded="${!min}">${min ? 'Show &#9662;' : 'Minimise &#9652;'}</button></div>`;
+  if (min) { box.innerHTML = head; box.classList.add('min'); }
+  else { box.classList.remove('min'); box.innerHTML = head + '<ul>' + list.map(([c, d]) => `<li class="${used.includes(codeHash(c)) ? 'u' : ''}"><code>${esc(c)}</code><span>${esc(d)}${used.includes(codeHash(c)) ? ' · used here' : ''}</span></li>`).join('') + '</ul><button id="ownerOff">Hide codes on this device</button>';
+  $('ownerOff').onclick = () => { try { localStorage.removeItem('tessera.owner'); } catch (e) {} paintOwner(); }; }
+  $('ownerMin').onclick = () => { try { localStorage.setItem('tessera.ownerMin', min ? '0' : '1'); } catch (e) {} paintOwner(); };
 }
 paintOwner();
 function codeMsg(t, ok) { const m = $('codemsg'); m.hidden = false; m.textContent = t; m.className = 'codemsg ' + (ok ? 'ok' : 'bad'); }
