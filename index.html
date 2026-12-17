@@ -137,6 +137,12 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .newg.warn{border-color:#ff5d8f;color:#ff5d8f;opacity:1}
 .meta{display:flex;justify-content:center;gap:18px;font-size:15px;margin-bottom:12px;flex-wrap:wrap}
 .meta b{font:400 20px 'Lilita One',sans-serif;color:var(--gold)}
+.skfind{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.skfind input,.skfind select{padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:800 14px 'Nunito',system-ui,sans-serif}
+.skfind input{flex:1 1 180px;min-width:0}.skfind select{flex:1 1 140px}
+.skfind option,.skfind optgroup{background:#1d1b42;color:#fff}
+.sk .th{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.sknone{text-align:center;opacity:.7;font-size:14px}
 #skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0 4px}
 .sk{background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:14px;padding:8px 8px 10px}
 .sk.on{border-color:var(--gold)}
@@ -228,7 +234,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 22:27 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-17 22:31 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
   </div>
 </div>
@@ -269,6 +275,10 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <h3>Mystery chests</h3>
     <div id="chests"></div>
     <h3>Your collection <span id="colN"></span></h3>
+    <div class="skfind"><input id="skq" type="search" placeholder="Search skins..." aria-label="Search skins" autocomplete="off">
+      <select id="skshow" aria-label="Show"></select>
+      <select id="sksort" aria-label="Sort"><option value="def">Sort: Default</option><option value="rar">Sort: Rarity (best first)</option><option value="rarU">Sort: Rarity (common first)</option><option value="az">Sort: Name A-Z</option><option value="za">Sort: Name Z-A</option><option value="lv">Sort: Skin level</option><option value="own">Sort: Owned first</option></select></div>
+    <p class="sknone" id="sknone" hidden>No skins match. Try another search or filter.</p>
     <div id="skins"></div>
     <button class="go" id="shopPlay">Play level 1</button>
     <button class="go2" id="shopBack">Back to menu</button>
@@ -354,6 +364,14 @@ const SKINS = [
   { id: 'knight', name: 'Knight', r: 'rare', perk: '', shield0: 10, spd: 1.05 },
   { id: 'cactus', name: 'Cactus', r: 'rare', perk: '', homeR: 4.5, shield0: 6 },
   { id: 'lava', name: 'Lava', r: 'epic', perk: '', spd: 1.15, durM: 1.6 },
+  { id: 'pizza', name: 'Pizza', r: 'common', perk: '', homeR: 4.5, coinM: 1.15 },
+  { id: 'tiger', name: 'Tiger', r: 'rare', perk: '', spd: 1.12, turnM: 1.15 },
+  { id: 'shark', name: 'Shark', r: 'rare', perk: '', spd: 1.12, shield0: 6 },
+  { id: 'donut', name: 'Donut', r: 'rare', perk: '', coinM: 1.5, spd: 1.05 },
+  { id: 'rocket', name: 'Rocket', r: 'rare', perk: '', spd: 1.18 },
+  { id: 'octopus', name: 'Octopus', r: 'epic', perk: '', durM: 1.8, homeR: 4.5 },
+  { id: 'wizard', name: 'Wizard', r: 'epic', perk: '', durM: 2, shield0: 8 },
+  { id: 'phoenix', name: 'Phoenix', r: 'legendary', perk: '', spd: 1.25, shield0: 10, durM: 1.3 },
   { id: 'galaxy', name: 'Galaxy', r: 'legendary', perk: '', spd: 1.2, coinM: 1.5, shield0: 8 },
   { id: 'comet', name: 'Comet', r: 'legendary', perk: '20% faster, power-ups last 50% longer, bigger starting land', spd: 1.2, turnM: 1.2, durM: 1.5, homeR: 5 },
 ];
@@ -458,6 +476,12 @@ let store = normStore(readSlot(slot) || {});
 let playLvl = store.level;
 const MAXLV = 5;
 const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300, dev: 150, friend: 120 };
+// themes for the skin shop filter
+const THEME = { classic: 'Classic', kitty: 'Animals', frog: 'Animals', panda: 'Animals', bee: 'Animals', penguin: 'Animals', fox: 'Animals', tiger: 'Animals', shark: 'Ocean', octopus: 'Ocean', pirate: 'Ocean',
+  astro: 'Space', alien: 'Space', comet: 'Space', galaxy: 'Space', rocket: 'Space', robo: 'Tech', dev: 'Tech', ninja: 'Heroes', knight: 'Heroes',
+  dragon: 'Fantasy', unicorn: 'Fantasy', royal: 'Fantasy', wizard: 'Fantasy', phoenix: 'Fantasy', ghost: 'Spooky', pumpkin: 'Food', pizza: 'Food', donut: 'Food', cactus: 'Nature', lava: 'Nature', friend: 'Friends' };
+const themeOf = s => s.hol ? 'Holiday' : THEME[s.id] || 'Other';
+const RANK = { starter: 0, common: 1, rare: 2, epic: 3, legendary: 4, holiday: 5, friend: 6, dev: 7 };
 const SPECIAL = ['dev', 'friend']; // skins that only come from a code, unlocked per device
 const friendMax = lv => 130 + 20 * (lv - 1);
 /* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
@@ -1039,9 +1063,27 @@ function renderShop() {
     : Object.entries(c.odds).map(([r, v]) => `<li><span style="color:${RAR[r].col}">${RAR[r].name}</span><span>${v}%</span></li>`).join('')
   }</ul><button data-open="${c.id}" ${store.coins < c.price ? 'disabled' : ''}>${c.price} coins</button></div>`).join('');
   for (const cv2 of $('chests').querySelectorAll('canvas')) drawChest(cv2.getContext('2d'), 240, 200, SC.find(c => c.id === cv2.dataset.ch), false);
-  const LIST = SKINS.filter(s => !SPECIAL.includes(s.r) || store.skins.includes(s.id));
-  const owned = LIST.filter(s => store.skins.includes(s.id)).length;
-  $('colN').textContent = owned + ' of ' + LIST.length;
+  const ALL = SKINS.filter(s => !SPECIAL.includes(s.r) || store.skins.includes(s.id));
+  const owned = ALL.filter(s => store.skins.includes(s.id)).length;
+  $('colN').textContent = owned + ' of ' + ALL.length;
+  // search, filter and sort
+  const shown = $('skshow'), prevShow = shown.value || 'all';
+  const rars = [...new Set(ALL.map(s => s.r))].sort((a, b) => RANK[a] - RANK[b]), themes = [...new Set(ALL.map(themeOf))].sort();
+  shown.innerHTML = `<option value="all">Show: All skins</option><option value="own">Show: Owned</option><option value="notown">Show: Not owned yet</option><optgroup label="Rarity">${rars.map(r2 => `<option value="r:${r2}">${RAR[r2].name}</option>`).join('')}</optgroup><optgroup label="Theme">${themes.map(t => `<option value="t:${t}">${t}</option>`).join('')}</optgroup>`;
+  shown.value = [...shown.options].some(o => o.value === prevShow) ? prevShow : 'all';
+  const q = $('skq').value.trim().toLowerCase(), f = shown.value, so = $('sksort').value;
+  let LIST = ALL.filter(s => {
+    if (q && !(s.name.toLowerCase().includes(q) || RAR[s.r].name.toLowerCase().includes(q) || themeOf(s).toLowerCase().includes(q))) return false;
+    if (f === 'own') return store.skins.includes(s.id);
+    if (f === 'notown') return !store.skins.includes(s.id);
+    if (f.startsWith('r:')) return s.r === f.slice(2);
+    if (f.startsWith('t:')) return themeOf(s) === f.slice(2);
+    return true;
+  });
+  const cmp = { rar: (a, b) => RANK[b.r] - RANK[a.r], rarU: (a, b) => RANK[a.r] - RANK[b.r], az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name),
+    lv: (a, b) => (store.skins.includes(b.id) ? slvOf(b.id) : 0) - (store.skins.includes(a.id) ? slvOf(a.id) : 0), own: (a, b) => store.skins.includes(b.id) - store.skins.includes(a.id) }[so];
+  if (cmp) LIST = LIST.slice().sort(cmp);
+  $('sknone').hidden = LIST.length > 0;
   $('skins').innerHTML = LIST.map(s => {
     const have = store.skins.includes(s.id), on = store.skin === s.id;
     const lv = slvOf(s.id), cost = upCost(s.id);
@@ -1053,12 +1095,15 @@ function renderShop() {
     if (have && s.id === 'friend') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb fdb" data-fd aria-expanded="${friendOpen}" aria-label="Friend speed slider">${friendOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd frp" ${friendOpen ? '' : 'hidden'}><h4>Friend speed</h4><div class="sens"><label for="fSpd">Speed</label><input type="range" id="fSpd" min="100" step="5" data-f="1"><b id="fSpdV"></b></div></div>`);
     if (have && s.id === 'dev') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb" data-dd aria-expanded="${devOpen}" aria-label="Dev power sliders">${devOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd" id="devp" ${devOpen ? '' : 'hidden'}><h4>Dev powers</h4>      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div>      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>`);
     const stars = have ? `<span class="lv">Level ${lv} of ${MAXLV}</span>` : '';
-    return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-pv="${s.id}"></canvas><span class="tag" style="background:${RAR[s.r].col}">${RAR[s.r].name}</span><b>${s.name}</b>${stars}<small>${perkText(s.id, have ? lv : 1)}</small>${have ? upgradePreview(s.id) : ''}${btn}</div>`;
+    return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-pv="${s.id}"></canvas><span class="tag" style="background:${RAR[s.r].col}">${RAR[s.r].name}</span><span class="th">${themeOf(s)}</span><b>${s.name}</b>${stars}<small>${perkText(s.id, have ? lv : 1)}</small>${have ? upgradePreview(s.id) : ''}${btn}</div>`;
   }).join('');
   for (const c of $('skins').querySelectorAll('canvas')) drawSkinPreview(c, c.dataset.pv);
   paintDev(); paintFriend();
 }
 let devOpen = false, friendOpen = false;
+$('skq').addEventListener('input', renderShop);
+$('skshow').addEventListener('change', renderShop);
+$('sksort').addEventListener('change', renderShop);
 $('skins').addEventListener('click', e => { if (e.target.closest('[data-dd]')) { devOpen = !devOpen; renderShop(); } if (e.target.closest('[data-fd]')) { friendOpen = !friendOpen; renderShop(); } });
 $('skins').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k) devInput(e); if (e.target.dataset && e.target.dataset.f) friendInput(e); });
 function rollChest(c) {
@@ -1518,6 +1563,11 @@ function drawHead(g, hx, hy, S, p, label) {
   }
   if (sk === 'knight') { g.fillStyle = '#e63946'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(-r*1.05 - k*r*.18, 0, r*.35, r*.16 + k*r*.03, 0, 0, 7); g.fill(); } }
   if (sk === 'penguin') { g.fillStyle = '#ffb000'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.9, s*r*.55, r*.35, r*.18, s*.5, 0, 7); g.fill(); } }
+  if (sk === 'shark') { g.fillStyle = '#4a5d70'; g.beginPath(); g.moveTo(-r*.6, 0); g.lineTo(-r*1.6, -r*.55); g.lineTo(-r*1.35, 0); g.lineTo(-r*1.6, r*.55); g.closePath(); g.fill(); }
+  if (sk === 'octopus') { g.strokeStyle = p.dark; g.lineWidth = r*.22; g.lineCap = 'round'; for (const y0 of [-.7, -.25, .25, .7]) { g.beginPath(); g.moveTo(-r*.5, y0*r); g.quadraticCurveTo(-r*1.2, y0*r + Math.sin(tNow*6 + y0*4)*r*.35, -r*1.7, y0*r*1.2); g.stroke(); } }
+  if (sk === 'rocket') { const fl = .8 + .25 * Math.sin(tNow * 30); g.fillStyle = '#ffb000'; g.beginPath(); g.moveTo(-r*.8, -r*.45); g.lineTo(-r*(1.2 + fl), 0); g.lineTo(-r*.8, r*.45); g.closePath(); g.fill(); g.fillStyle = '#ff5d2a'; g.beginPath(); g.moveTo(-r*.8, -r*.25); g.lineTo(-r*(1 + fl*.6), 0); g.lineTo(-r*.8, r*.25); g.closePath(); g.fill(); g.fillStyle = '#e63946'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-r*.3, s*r*.9); g.lineTo(-r*1.05, s*r*1.35); g.lineTo(-r*.95, s*r*.7); g.closePath(); g.fill(); } }
+  if (sk === 'phoenix') { for (const [c, k] of [['#ffb000', 1.45], ['#ff5d2a', 1.15]]) { g.fillStyle = c; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.45, s*r*k, r*.8, r*.32, s*.7, 0, 7); g.fill(); } } g.fillStyle = '#fee440'; g.beginPath(); g.moveTo(-r*.8, 0); g.lineTo(-r*1.7, -r*.35); g.lineTo(-r*1.45, 0); g.lineTo(-r*1.7, r*.35); g.closePath(); g.fill(); }
+  if (sk === 'wizard') { g.fillStyle = '#2e1f66'; g.beginPath(); g.moveTo(-r*.3, -r*.95); g.lineTo(-r*1.9, -r*.1); g.lineTo(-r*.3, r*.95); g.closePath(); g.fill(); g.fillStyle = '#fee440'; g.beginPath(); g.arc(-r*1.0, 0, r*.14, 0, 7); g.fill(); }
   if (sk === 'friend') { g.fillStyle = 'rgba(255,255,255,.85)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.4, s*r*1.12, r*.55, r*.28, s*.6, 0, 7); g.fill(); } }
   if (sk === 'kitty') {
     g.fillStyle = p.dark;
@@ -1565,7 +1615,7 @@ function drawHead(g, hx, hy, S, p, label) {
     g.fillStyle = 'rgba(230,245,255,.8)';
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.45, s*r*1.05, r*.55, r*.32, s*.5, 0, 7); g.fill(); }
   }
-  const BODY = { snowman: ['#eef3ff', '#a9b8d6'], dev: ['#0f1115', '#1f7a12'], penguin: ['#22243a', '#0d0e1a'], lava: ['#3b1612', '#1c0a08'], galaxy: ['#1c1450', '#0b0726'], cactus: ['#3fa34d', '#24662e'] }[sk];
+  const BODY = { tiger: ['#ff8c1a', '#b35a00'], shark: ['#7d93a8', '#4a5d70'], pizza: ['#f6c56b', '#c98a3a'], donut: ['#d9a066', '#9c6a38'], rocket: ['#e9ecf2', '#a3abba'], phoenix: ['#ff5d2a', '#a8300f'], wizard: ['#5a3fb0', '#2e1f66'], snowman: ['#eef3ff', '#a9b8d6'], dev: ['#0f1115', '#1f7a12'], penguin: ['#22243a', '#0d0e1a'], lava: ['#3b1612', '#1c0a08'], galaxy: ['#1c1450', '#0b0726'], cactus: ['#3fa34d', '#24662e'] }[sk];
   const bc = BODY ? BODY[0] : p.col, bd = BODY ? BODY[1] : p.dark;
   g.fillStyle = bd; rr(g, -r, -r + S*.12, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
   g.fillStyle = bc; rr(g, -r, -r, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
@@ -1578,6 +1628,13 @@ function drawHead(g, hx, hy, S, p, label) {
   if (sk === 'panda') { g.fillStyle = '#1b1838'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(r*.3, s*r*.38, r*.38, r*.3, s*.4, 0, 7); g.fill(); } }
   if (sk === 'pirate') { g.fillStyle = '#e63946'; rr(g, -r, -r, r*.75, 2*r, r*.4); g.fill(); g.fillStyle = '#fff'; for (const [a1, b1] of [[-.6, -.5], [-.45, .3], [-.75, .6]]) { g.beginPath(); g.arc(a1*r, b1*r, r*.08, 0, 7); g.fill(); } }
   if (sk === 'bee') { g.fillStyle = '#1b1838'; g.fillRect(-r*.7, -r*.97, r*.32, r*1.94); g.fillRect(-r*.1, -r*.97, r*.32, r*1.94); }
+  if (sk === 'tiger') { g.fillStyle = '#1b1838'; for (const y0 of [-.75, -.25, .25, .75]) { g.beginPath(); g.moveTo(-r*.95, y0*r - r*.1); g.lineTo(-r*.25, y0*r); g.lineTo(-r*.95, y0*r + r*.1); g.closePath(); g.fill(); } for (const s of [-1, 1]) { g.beginPath(); g.moveTo(r*.95, s*r*.75); g.lineTo(r*.55, s*r*.6); g.lineTo(r*.95, s*r*.45); g.closePath(); g.fill(); } }
+  if (sk === 'shark') { g.fillStyle = '#e8eef5'; g.beginPath(); g.ellipse(r*.2, 0, r*.6, r*.75, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.strokeStyle = '#4a5d70'; g.lineWidth = Math.max(1, r*.05); for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(r*.72, k*r*.16 - r*.08); g.lineTo(r*.92, k*r*.16); g.lineTo(r*.72, k*r*.16 + r*.08); g.closePath(); g.fill(); g.stroke(); } }
+  if (sk === 'pizza') { g.fillStyle = '#ffdf8a'; rr(g, -r*.75, -r*.75, r*1.5, r*1.5, r*.3); g.fill(); g.fillStyle = '#d62828'; for (const [a1, b1] of [[-.45, -.45], [-.5, .4], [.0, -.05], [.35, .5], [.35, -.55]]) { g.beginPath(); g.arc(a1*r, b1*r, r*.17, 0, 7); g.fill(); } }
+  if (sk === 'donut') { g.fillStyle = '#ff8fc7'; g.beginPath(); g.arc(0, 0, r*.85, 0, 7); g.fill(); g.fillStyle = '#9c6a38'; g.beginPath(); g.arc(0, 0, r*.28, 0, 7); g.fill(); const SP = ['#fee440', '#4cc9f0', '#fff', '#3ddc97']; [[-.55, -.3], [-.3, .55], [.4, -.5], [-.1, -.65], [.55, .35], [-.6, .2]].forEach(([a1, b1], k) => { g.save(); g.translate(a1*r, b1*r); g.rotate(k); g.fillStyle = SP[k % 4]; g.fillRect(-r*.1, -r*.03, r*.2, r*.06); g.restore(); }); }
+  if (sk === 'rocket') { g.fillStyle = '#e63946'; rr(g, r*.45, -r*.97, r*.52, r*1.94, r*.35); g.fill(); g.fillStyle = '#4cc9f0'; g.beginPath(); g.arc(-r*.25, 0, r*.3, 0, 7); g.fill(); g.strokeStyle = '#a3abba'; g.lineWidth = r*.08; g.stroke(); }
+  if (sk === 'phoenix') { g.fillStyle = '#ffb000'; g.beginPath(); g.moveTo(r*.85, -r*.15); g.lineTo(r*1.3, 0); g.lineTo(r*.85, r*.15); g.closePath(); g.fill(); }
+  if (sk === 'wizard') { g.fillStyle = '#fee440'; for (const [a1, b1] of [[-.55, -.55], [-.6, .5], [.1, .7]]) { g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, rad = k % 2 ? r*.06 : r*.15; g.lineTo(a1*r + Math.cos(a)*rad, b1*r + Math.sin(a)*rad); } g.closePath(); g.fill(); } }
   if (sk === 'penguin') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(r*.15, 0, r*.72, r*.78, 0, 0, 7); g.fill(); g.fillStyle = '#ffb000'; g.beginPath(); g.moveTo(r*.75, -r*.18); g.lineTo(r*1.25, 0); g.lineTo(r*.75, r*.18); g.closePath(); g.fill(); }
   if (sk === 'fox') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(r, -r*.5); g.lineTo(r*.3, 0); g.lineTo(r, r*.5); g.closePath(); g.fill(); }
   if (sk === 'cactus') { g.strokeStyle = '#f4f1de'; g.lineWidth = Math.max(1, r*.07); for (const [a1, b1] of [[-.6, -.6], [-.6, .6], [0, -.85], [0, .85], [-.85, 0], [.6, -.7], [.6, .7]]) { g.beginPath(); g.moveTo(a1*r, b1*r); g.lineTo(a1*r*1.25 - (a1 ? 0 : r*.05), b1*r*1.25); g.stroke(); } g.fillStyle = '#ff5d8f'; g.beginPath(); g.arc(-r*.55, 0, r*.2, 0, 7); g.fill(); }
