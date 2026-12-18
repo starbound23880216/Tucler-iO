@@ -155,7 +155,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .skfind option,.skfind optgroup{background:#1d1b42;color:#fff}
 .sk small.tnx{color:#3ddc97;opacity:.9;min-height:0;font-size:12px}
 .sk .th{display:block;font-size:11px;opacity:.6;margin-top:2px}
-.frt{margin-top:6px;text-align:left}.frt select{width:100%;padding:6px;border-radius:8px;border:1px solid #ff8fc7;background:#2a1d3a;color:var(--ink);font:inherit;margin-bottom:6px}.frt .sens{margin:0 0 6px;display:block}.frt .sens input{accent-color:#ff8fc7;width:100%;display:block}.frt .sens label{display:flex;justify-content:space-between;font-size:12px}.frt .sens label b{font:800 12px Nunito,sans-serif;display:inline}
+.frt{margin-top:6px;text-align:left}.smt select{border-color:#5ec8ff;background:#14263d}.frt select{width:100%;padding:6px;border-radius:8px;border:1px solid #ff8fc7;background:#2a1d3a;color:var(--ink);font:inherit;margin-bottom:6px}.frt .sens{margin:0 0 6px;display:block}.frt .sens input{accent-color:#ff8fc7;width:100%;display:block}.frt .sens label{display:flex;justify-content:space-between;font-size:12px}.frt .sens label b{font:800 12px Nunito,sans-serif;display:inline}
 .sknone{text-align:center;opacity:.7;font-size:14px}
 #skins,#trails{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0 4px}
 .sk{background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:14px;padding:8px 8px 10px}
@@ -252,7 +252,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:19 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:50 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -400,6 +400,7 @@ const SKINS = [
   { id: 'turkey', name: 'Turkey', r: 'holiday', hol: 'thanks', perk: '', coinM: 2.5, homeR: 6.5, spd: 1.15 },
   { id: 'dev', name: 'Dev', r: 'dev', perk: '' },
   { id: 'friend', name: 'Friend', r: 'friend', perk: '' },
+  { id: 'smart', name: 'Smart', r: 'smart', perk: '' },
   { id: 'penguin', name: 'Penguin', r: 'common', perk: '', spd: 1.05, homeR: 3.5 },
   { id: 'fox', name: 'Fox', r: 'common', perk: '', spd: 1.08, turnM: 1.1 },
   { id: 'knight', name: 'Knight', r: 'rare', perk: '', shield0: 10, spd: 1.05 },
@@ -416,7 +417,7 @@ const SKINS = [
   { id: 'galaxy', name: 'Galaxy', r: 'legendary', perk: '', spd: 1.2, coinM: 1.5, shield0: 8 },
   { id: 'comet', name: 'Comet', r: 'legendary', perk: '20% faster, power-ups last 50% longer, bigger starting land', spd: 1.2, turnM: 1.2, durM: 1.5, homeR: 5 },
 ];
-const RAR = { starter: { name: 'Starter', col: '#9aa0c8' }, common: { name: 'Common', col: '#b8c4d6', refund: 25 }, rare: { name: 'Rare', col: '#4cc9f0', refund: 50 }, epic: { name: 'Epic', col: '#c77dff', refund: 100 }, legendary: { name: 'Legendary', col: '#ffb000', refund: 200 }, holiday: { name: 'Holiday', col: '#ff6b81', refund: 250 }, dev: { name: 'Dev', col: '#39ff14' }, friend: { name: 'Friend', col: '#ff8fc7' } };
+const RAR = { starter: { name: 'Starter', col: '#9aa0c8' }, common: { name: 'Common', col: '#b8c4d6', refund: 25 }, rare: { name: 'Rare', col: '#4cc9f0', refund: 50 }, epic: { name: 'Epic', col: '#c77dff', refund: 100 }, legendary: { name: 'Legendary', col: '#ffb000', refund: 200 }, holiday: { name: 'Holiday', col: '#ff6b81', refund: 250 }, dev: { name: 'Dev', col: '#39ff14' }, friend: { name: 'Friend', col: '#ff8fc7' }, smart: { name: 'Smart', col: '#5ec8ff' } };
 // holiday calendar (month*100+day, inclusive); the shop sells that holiday's chest only inside its window
 const HOLIDAYS = [
   { id: 'newyear', name: 'New Year', from: 1226, to: 107, body: '#1d3557', trim: '#ffd23f' },
@@ -478,6 +479,7 @@ const TRAILS = [
   { id: 'tcandy', name: 'Candy Cane', r: 'holiday', hol: 'christmas', look: 'candy', spd: 1.1, shield0: 3 },
   { id: 'tsnow', name: 'Snowfall', r: 'holiday', hol: 'christmas', look: 'snow', turnM: 1.3, coinM: 1.2 },
   { id: 'friend', name: 'Friend Trail', r: 'friend', look: null },
+  { id: 'smart', name: 'Smart Trail', r: 'smart', look: null },
 ];
 const TRAIL = Object.fromEntries(TRAILS.map(t => [t.id, t]));
 const TCRATES = [
@@ -550,9 +552,12 @@ function normStore(o) {
   o.fspd = Math.max(100, o.fspd | 0) || 100;
   o.fsh = Math.max(1, o.fsh | 0) || 3; // Friend shield is spawn only
   if (!o.slv || typeof o.slv !== 'object') o.slv = {};
+  const sm = (() => { try { return localStorage.getItem('tessera.smart') === '1'; } catch (e) { return false; } })();
+  o.skins = o.skins.filter(x => x !== 'smart'); if (sm) o.skins.push('smart'); else if (o.skin === 'smart') o.skin = 'classic';
+  if (!o.smartS) o.smartS = 'unicorn'; if (!o.smartT) o.smartT = 'rainbow';
   if (!Array.isArray(o.trails)) o.trails = ['none'];
   if (!o.trails.includes('none')) o.trails.unshift('none');
-  o.trails = o.trails.filter(x => x !== 'friend'); if (fr) o.trails.push('friend'); // the Friend trail comes with the Friend skin
+  o.trails = o.trails.filter(x => x !== 'friend' && x !== 'smart'); if (fr) o.trails.push('friend'); if (sm) o.trails.push('smart'); // the Friend trail comes with the Friend skin
   if (!o.trails.includes(o.trail)) o.trail = 'none';
   if (!o.tlv || typeof o.tlv !== 'object') o.tlv = {};
   if (!o.ftr || typeof o.ftr !== 'object') o.ftr = { spd: 100, sh: 2, look: 'rainbow' };
@@ -564,14 +569,17 @@ try { slot = Math.min(3, Math.max(1, +localStorage.getItem('tessera.slot') || 1)
 let store = normStore(readSlot(slot) || {});
 let playLvl = store.level;
 const MAXLV = 5;
-const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300, dev: 150, friend: 120 };
+const UPC = { starter: 40, common: 60, rare: 100, epic: 160, legendary: 250, holiday: 300, dev: 150, friend: 120, smart: 200 };
 // themes for the skin shop filter
 const THEME = { classic: 'Classic', kitty: 'Animals', frog: 'Animals', panda: 'Animals', bee: 'Animals', penguin: 'Animals', fox: 'Animals', tiger: 'Animals', shark: 'Ocean', octopus: 'Ocean', pirate: 'Ocean',
   astro: 'Space', alien: 'Space', comet: 'Space', galaxy: 'Space', rocket: 'Space', robo: 'Tech', dev: 'Tech', ninja: 'Heroes', knight: 'Heroes',
-  dragon: 'Fantasy', unicorn: 'Fantasy', royal: 'Fantasy', wizard: 'Fantasy', phoenix: 'Fantasy', ghost: 'Spooky', pumpkin: 'Food', pizza: 'Food', donut: 'Food', cactus: 'Nature', lava: 'Nature', friend: 'Friends' };
+  dragon: 'Fantasy', unicorn: 'Fantasy', royal: 'Fantasy', wizard: 'Fantasy', phoenix: 'Fantasy', ghost: 'Spooky', pumpkin: 'Food', pizza: 'Food', donut: 'Food', cactus: 'Nature', lava: 'Nature', friend: 'Friends', smart: 'Tech' };
 const themeOf = s => s.hol ? 'Holiday' : THEME[s.id] || 'Other';
-const RANK = { starter: 0, common: 1, rare: 2, epic: 3, legendary: 4, holiday: 5, friend: 6, dev: 7 };
-const SPECIAL = ['dev', 'friend']; // skins that only come from a code, unlocked per device
+const RANK = { starter: 0, common: 1, rare: 2, epic: 3, legendary: 4, holiday: 5, friend: 6, smart: 7, dev: 8 };
+const SPECIAL = ['dev', 'friend', 'smart'];
+// Smart skin/trail copy the ability of any other skin/trail (not Dev, Friend or Smart)
+const smartSkinOk = id => SKIN[id] && !SPECIAL.includes(SKIN[id].r);
+const smartTrailOk = id => typeof TRAIL !== 'undefined' && TRAIL[id] && !['none', 'friend', 'smart'].includes(id); // skins that only come from a code, unlocked per device
 const friendMax = lv => 130 + 20 * (lv - 1);
 const friendShMax = lv => 5 * lv; // shield length limit grows 5s per level
 /* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
@@ -581,6 +589,7 @@ const slvOf = id => Math.min(MAXLV, Math.max(1, store.slv[id] | 0));
 const upCost = id => UPC[SKIN[id].r] * slvOf(id);
 // each skin level adds 25% to the skin's bonuses (level 5 doubles them)
 function skinStats(id, lv) {
+  if (id === 'smart') return skinStats(smartSkinOk(store.smartS) ? store.smartS : 'unicorn', lv);
   const k = SKIN[id] || {}, m = 1 + .25 * (lv - 1), o = {};
   for (const a of ['spd', 'turnM', 'durM', 'coinM']) if (k[a]) o[a] = 1 + (k[a] - 1) * m;
   if (id === 'classic' && lv > 1) o.spd = 1 + .025 * (lv - 1);
@@ -609,6 +618,7 @@ function upgradePreview(id) {
   return `<table class="pv"><tr><th></th><th>Now</th><th>Lv ${lv + 1}</th></tr>${rows}</table>`;
 }
 function perkText(id, lv) {
+  if (id === 'smart') { const c = smartSkinOk(store.smartS) ? store.smartS : 'unicorn'; return 'Copying ' + SKIN[c].name + ': ' + perkText(c, lv).replace(/^./, m => m.toLowerCase()); }
   if (id === 'friend') return 'Friend powers: speed up to ' + friendMax(lv) + '%, switchable shield up to ' + friendShMax(lv) + 's on spawn and every loop';
   if (id === 'dev') { const m = devMax(lv); return 'Dev sliders: speed up to ' + m.spd + '%, shield up to ' + m.sh + 's, invisibility up to ' + m.inv + '%'; }
   const o = skinStats(id, lv), t = [];
@@ -630,6 +640,7 @@ const tupCost = id => UPC[TRAIL[id].r] * tlvOf(id);
 // each trail level adds 25% to the trail's bonuses (level 5 doubles them), same as skins
 function trailStats(id, lv) {
   id = id || store.trail; lv = lv || tlvOf(id);
+  if (id === 'smart') return trailStats(smartTrailOk(store.smartT) ? store.smartT : 'rainbow', lv);
   if (id === 'friend') { return { spd: Math.min(friendMax(lv), Math.max(100, store.ftr.spd | 0)) / 100, shield0: Math.min(friendShMax(lv), Math.max(0, store.ftr.sh | 0)) }; }
   const t = TRAIL[id] || {}, o = {}, m = (1 + .25 * (lv - 1)) * TNERF;
   for (const a of ['spd', 'turnM', 'durM', 'coinM']) if (t[a]) o[a] = Math.round((1 + (t[a] - 1) * m) * 1000) / 1000;
@@ -644,10 +655,11 @@ function applyTrail(p, skipSpd) {
   if (t.shield0) p.shield0 = (p.shield0 || 0) + t.shield0;
   p.tlook = lookOf(store.trail);
 }
-const lookOf = id => id === 'friend' ? (LOOKS[store.ftr.look] ? store.ftr.look : 'rainbow') : (TRAIL[id] && TRAIL[id].look) || null;
+const lookOf = id => id === 'smart' ? TRAIL[smartTrailOk(store.smartT) ? store.smartT : 'rainbow'].look : id === 'friend' ? (LOOKS[store.ftr.look] ? store.ftr.look : 'rainbow') : (TRAIL[id] && TRAIL[id].look) || null;
 function trailPerk(id, lv) {
   lv = lv || tlvOf(id);
   if (id === 'none') return 'Uses your skin\'s own trail. No extra ability.';
+  if (id === 'smart') { const c = smartTrailOk(store.smartT) ? store.smartT : 'rainbow'; return 'Copying ' + TRAIL[c].name + ': ' + trailPerk(c, lv).replace(/^./, m => m.toLowerCase()); }
   if (id === 'friend') { return 'Friend powers: speed up to ' + friendMax(lv) + '%, spawn shield up to ' + friendShMax(lv) + 's, any look you like'; }
   const o = trailStats(id, lv), t = [];
   if (o.spd) t.push('+' + Math.round((o.spd - 1) * 1000) / 10 + '% speed');
@@ -1268,6 +1280,7 @@ function renderShop() {
     // dev skin: its power sliders fold out from a little arrow beside the upgrade button
     if (have && s.id === 'friend') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb fdb" data-fd aria-expanded="${friendOpen}" aria-label="Friend power settings">${friendOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd frp" ${friendOpen ? '' : 'hidden'}><h4>Friend powers</h4><div class="sens"><label for="fSpd">Speed</label><input type="range" id="fSpd" min="100" step="5" data-f="spd"><b id="fSpdV"></b></div><div class="sens"><label for="fSh">Spawn shield</label><input type="range" id="fSh" min="1" step="1" data-f="sh"><b id="fShV"></b></div></div>`);
     if (have && s.id === 'dev') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb" data-dd aria-expanded="${devOpen}" aria-label="Dev power sliders">${devOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd" id="devp" ${devOpen ? '' : 'hidden'}><h4>Dev powers</h4>      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div><label class="fsw"><input type="checkbox" id="dLoop" data-k="loop"><span class="knob"></span>Shield: <b id="dLoopT">spawn only</b></label>      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>`);
+    if (have && s.id === 'smart') btn += `<div class="frt smt"><select data-sms aria-label="Ability to copy">${SKINS.filter(x => smartSkinOk(x.id) && x.id !== 'classic').map(x => `<option value="${x.id}" ${store.smartS === x.id ? 'selected' : ''}>Copy: ${esc(x.name)}</option>`).join('')}</select></div>`;
     const stars = have ? `<span class="lv">Level ${lv} of ${MAXLV}</span>` : '';
     return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-pv="${s.id}"></canvas><span class="tag" style="background:${RAR[s.r].col}">${RAR[s.r].name}</span><span class="th">${themeOf(s)}</span><b>${s.name}</b>${stars}<small>${perkText(s.id, have ? lv : 1)}</small>${have ? upgradePreview(s.id) : ''}${btn}</div>`;
   }).join('');
@@ -1279,7 +1292,7 @@ $('skq').addEventListener('input', renderShop);
 $('skshow').addEventListener('change', renderShop);
 $('sksort').addEventListener('change', renderShop);
 $('skins').addEventListener('click', e => { if (e.target.closest('[data-dd]')) { devOpen = !devOpen; renderShop(); } if (e.target.closest('[data-fd]')) { friendOpen = !friendOpen; renderShop(); } });
-$('skins').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.k === 'loop') devInput(e); });
+$('skins').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.sms !== undefined) { store.smartS = e.target.value; save(); renderShop(); return; } if (e.target.dataset && e.target.dataset.k === 'loop') devInput(e); });
 $('skins').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k) devInput(e); if (e.target.dataset && e.target.dataset.f) friendInput(e); });
 function rollChest(c) {
   let roll = Math.random() * 100, rar = 'common';
@@ -1332,7 +1345,7 @@ function renderTShop() {
     : Object.entries(c.odds).map(([r2, v]) => `<li><span style="color:${RAR[r2].col}">${RAR[r2].name}</span><span>${v}%</span></li>`).join('')
   }</ul><button data-topen="${c.id}" ${store.coins < c.price ? 'disabled' : ''}>${c.price} coins</button></div>`).join('');
   for (const cv2 of $('tchests').querySelectorAll('canvas')) drawChest(cv2.getContext('2d'), 240, 200, TC.find(c => c.id === cv2.dataset.ch), false);
-  const ALL = TRAILS.filter(t => t.r !== 'friend' || store.trails.includes('friend'));
+  const ALL = TRAILS.filter(t => (t.r !== 'friend' && t.r !== 'smart') || store.trails.includes(t.id));
   $('tcolN').textContent = ALL.filter(t => store.trails.includes(t.id)).length + ' of ' + ALL.length;
   const sh = $('tshow'), prev = sh.value || 'all', rars = [...new Set(ALL.map(t => t.r))].sort((a, b) => RANK[a] - RANK[b]);
   sh.innerHTML = `<option value="all">Show: All trails</option><option value="own">Show: Owned</option><option value="notown">Show: Not owned yet</option><optgroup label="Rarity">${rars.map(r2 => `<option value="r:${r2}">${RAR[r2].name}</option>`).join('')}</optgroup>`;
@@ -1353,6 +1366,7 @@ function renderTShop() {
     let btn = on ? '<button class="eq" disabled>Equipped</button>' : have ? `<button data-teq="${t.id}">Equip</button>` : `<button disabled>${where}</button>`;
     if (have && t.id !== 'none') { const tl = tlvOf(t.id), tc = tupCost(t.id);
       btn += tl >= MAXLV ? '<button class="up" disabled>Max level</button>' : `<button class="up" data-tup="${t.id}" ${store.coins < tc ? 'disabled' : ''}>Upgrade · ${tc}</button>`; }
+    if (t.id === 'smart' && have) btn += `<div class="frt smt"><select data-smt aria-label="Ability to copy">${TRAILS.filter(x => smartTrailOk(x.id)).map(x => `<option value="${x.id}" ${store.smartT === x.id ? 'selected' : ''}>Copy: ${esc(x.name)}</option>`).join('')}</select></div>`;
     if (t.id === 'friend' && have) { const lv = tlvOf('friend'), F = store.ftr;
       btn += `<div class="frt"><select data-fl aria-label="Friend trail look">${Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('')}</select>`
         + `<div class="sens"><label>Speed <b id="ftSpdV">${Math.min(friendMax(lv), F.spd)}%</b></label><input type="range" data-ft="spd" min="100" max="${friendMax(lv)}" step="5" value="${Math.min(friendMax(lv), F.spd)}"></div>`
@@ -1368,7 +1382,7 @@ $('trails').addEventListener('click', e => {
   const b = e.target.closest('button[data-teq]'); if (b) { store.trail = b.dataset.teq; save(); renderTShop(); }
   const u = e.target.closest('button[data-tup]'); if (u) { const id = u.dataset.tup, c = tupCost(id); if (store.coins >= c && tlvOf(id) < MAXLV) { store.coins -= c; store.tlv[id] = tlvOf(id) + 1; save(); renderTShop(); refreshMenu(); } }
 });
-$('trails').addEventListener('change', e => { if (e.target.dataset.fl !== undefined) { store.ftr.look = e.target.value; save(); renderTShop(); } });
+$('trails').addEventListener('change', e => { if (e.target.dataset.fl !== undefined) { store.ftr.look = e.target.value; save(); renderTShop(); } if (e.target.dataset.smt !== undefined) { store.smartT = e.target.value; save(); renderTShop(); } });
 $('trails').addEventListener('input', e => { const k = e.target.dataset.ft; if (!k) return;
   store.ftr[k] = +e.target.value; save();
   if (k === 'spd') $('ftSpdV').textContent = store.ftr.spd + '%'; else $('ftShV').textContent = store.ftr.sh + 's'; });
@@ -1440,6 +1454,13 @@ $('redeem').addEventListener('submit', e => {
   const raw = $('code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (!raw) return;
   const h = codeHash(raw), prize = CODES[h];
+  if (h === '1i44oph') { // Smart skin + Smart trail (kept off the owner code list)
+    let first = false; try { first = localStorage.getItem('tessera.smart') !== '1'; localStorage.setItem('tessera.smart', '1'); } catch (e2) {}
+    for (const n of [1, 2, 3]) { const o = n === slot ? store : readSlot(n); if (o && Array.isArray(o.skins)) { if (!o.skins.includes('smart')) o.skins.push('smart'); if (!Array.isArray(o.trails)) o.trails = ['none']; if (!o.trails.includes('smart')) o.trails.push('smart'); if (n !== slot) try { localStorage.setItem(slotKey(n), JSON.stringify(o)); } catch (e2) {} } }
+    store.skin = 'smart'; save(); $('code').value = ''; refreshMenu(); paintOwner();
+    codeMsg(first ? 'Smart skin and Smart trail unlocked! Pick which ability each one copies in the skin shop and the trail shop.' : 'The Smart skin and trail are already unlocked here.', first);
+    return;
+  }
   if (h === 'xn4sdo') {
     let first = false; try { first = localStorage.getItem('tessera.friend') !== '1'; localStorage.setItem('tessera.friend', '1'); } catch (e2) {}
     for (const n of [1, 2, 3]) { const o = n === slot ? store : readSlot(n); if (o && Array.isArray(o.skins) && !o.skins.includes('friend')) { o.skins.push('friend'); if (Array.isArray(o.trails) && !o.trails.includes('friend')) o.trails.push('friend'); if (n !== slot) try { localStorage.setItem(slotKey(n), JSON.stringify(o)); } catch (e2) {} } }
@@ -1890,7 +1911,7 @@ function drawHead(g, hx, hy, S, p, label) {
     g.fillStyle = 'rgba(230,245,255,.8)';
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.45, s*r*1.05, r*.55, r*.32, s*.5, 0, 7); g.fill(); }
   }
-  const BODY = { tiger: ['#ff8c1a', '#b35a00'], shark: ['#7d93a8', '#4a5d70'], pizza: ['#f6c56b', '#c98a3a'], donut: ['#d9a066', '#9c6a38'], rocket: ['#e9ecf2', '#a3abba'], phoenix: ['#ff5d2a', '#a8300f'], wizard: ['#5a3fb0', '#2e1f66'], snowman: ['#eef3ff', '#a9b8d6'], dev: ['#0f1115', '#1f7a12'], penguin: ['#22243a', '#0d0e1a'], lava: ['#3b1612', '#1c0a08'], galaxy: ['#1c1450', '#0b0726'], cactus: ['#3fa34d', '#24662e'] }[sk];
+  const BODY = { tiger: ['#ff8c1a', '#b35a00'], shark: ['#7d93a8', '#4a5d70'], pizza: ['#f6c56b', '#c98a3a'], donut: ['#d9a066', '#9c6a38'], rocket: ['#e9ecf2', '#a3abba'], phoenix: ['#ff5d2a', '#a8300f'], wizard: ['#5a3fb0', '#2e1f66'], snowman: ['#eef3ff', '#a9b8d6'], dev: ['#0f1115', '#1f7a12'], penguin: ['#22243a', '#0d0e1a'], lava: ['#3b1612', '#1c0a08'], galaxy: ['#1c1450', '#0b0726'], cactus: ['#3fa34d', '#24662e'], smart: ['#2b6fd6', '#163d80'] }[sk];
   const bc = BODY ? BODY[0] : p.col, bd = BODY ? BODY[1] : p.dark;
   g.fillStyle = bd; rr(g, -r, -r + S*.12, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
   g.fillStyle = bc; rr(g, -r, -r, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
@@ -1917,6 +1938,9 @@ function drawHead(g, hx, hy, S, p, label) {
   if (sk === 'galaxy') { g.fillStyle = '#fff'; for (const [a1, b1, z] of [[-.7, -.5, .09], [-.3, .6, .07], [-.75, .3, .05], [.05, -.75, .06], [-.2, -.2, .05], [.55, .75, .05]]) { g.beginPath(); g.arc(a1*r, b1*r, z*r, 0, 7); g.fill(); } g.fillStyle = 'rgba(199,125,255,.45)'; g.beginPath(); g.ellipse(-r*.3, 0, r*.6, r*.22, -.6, 0, 7); g.fill(); }
   if (sk === 'knight') { g.fillStyle = '#c9d1dc'; rr(g, r*.05, -r*.85, r*.8, r*1.7, r*.25); g.fill(); g.fillStyle = '#16132e'; g.fillRect(r*.38, -r*.6, r*.14, r*1.2); }
   if (sk === 'friend') { g.fillStyle = '#ff4d8d'; g.beginPath(); g.moveTo(-r*.45, r*.3); g.bezierCurveTo(-r*1.05, -r*.05, -r*.75, -r*.6, -r*.45, -r*.25); g.bezierCurveTo(-r*.15, -r*.6, r*.15, -r*.05, -r*.45, r*.3); g.fill(); }
+  if (sk === 'smart') { // graduation cap with a gold tassel
+    g.fillStyle = '#14142b'; g.beginPath(); g.moveTo(-r*.95, 0); g.lineTo(-r*.1, -r*.95); g.lineTo(r*.2, 0); g.lineTo(-r*.1, r*.95); g.closePath(); g.fill();
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(-r*.35, 0, r*.12, 0, 7); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = r*.08; g.beginPath(); g.moveTo(-r*.35, 0); g.lineTo(-r*.7, r*.55); g.stroke(); g.fillRect(-r*.8, r*.5, r*.18, r*.22); }
   if (sk === 'frog') {
     for (const s of [-1, 1]) {
       g.fillStyle = p.col; g.beginPath(); g.arc(r*.25, s*r*.82, r*.42, 0, 7); g.fill();
