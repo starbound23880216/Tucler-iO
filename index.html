@@ -253,7 +253,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 23:34 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 23:37 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -352,7 +352,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div class="sens"><label for="fSh2">Spawn shield</label><input type="range" id="fSh2" min="1" step="1" data-f="sh"><b id="fShV2"></b></div></div>
     <div class="devp frp" id="ftp2" hidden><h4>Friend trail</h4>
       <select id="ftLook2" class="ftsel" aria-label="Friend trail look"></select>
-      <div class="sens"><label for="ftSpd2">Speed</label><input type="range" id="ftSpd2" min="100" step="5"><b id="ftSpdV2"></b></div>
+      <div class="sens"><label for="ftSpd2">Speed</label><input type="range" id="ftSpd2" min="100" step="2"><b id="ftSpdV2"></b></div>
       <div class="sens"><label for="ftSh2">Spawn shield</label><input type="range" id="ftSh2" min="0" step="1"><b id="ftShV2"></b></div></div>
     <button class="go2" id="pfs">Full screen</button>
     <button class="go2" id="quit">Quit to menu</button>
@@ -586,6 +586,9 @@ const frSkin = () => store.skin === 'friend' ? 'friend' : store.skin === 'smart'
 const frTrail = () => store.trail === 'friend' ? 'friend' : store.trail === 'smart' && store.smartT === 'friend' ? 'smart' : null; // skins that only come from a code, unlocked per device
 const friendMax = lv => 130 + 20 * (lv - 1);
 const friendShMax = lv => 5 * lv; // shield length limit grows 5s per level
+// Friend trail limits: 20% weaker than the Friend skin's (Dylan asked)
+const ftMax = lv => 100 + Math.round((friendMax(lv) - 100) * .8);
+const ftShMax = lv => 4 * lv;
 /* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
 const devUnlocked = () => { try { return localStorage.getItem('tessera.dev') === '1'; } catch (e) { return false; } };
 const devMax = lv => ({ spd: 130 + 20 * (lv - 1), sh: 10 * lv, inv: 20 * lv });
@@ -646,7 +649,7 @@ const tupCost = id => UPC[TRAIL[id].r] * tlvOf(id);
 function trailStats(id, lv) {
   id = id || store.trail; lv = lv || tlvOf(id);
   if (id === 'smart') return trailStats(smartTrailOk(store.smartT) ? store.smartT : 'rainbow', lv);
-  if (id === 'friend') { return { spd: Math.min(friendMax(lv), Math.max(100, store.ftr.spd | 0)) / 100, shield0: Math.min(friendShMax(lv), Math.max(0, store.ftr.sh | 0)) }; }
+  if (id === 'friend') { return { spd: Math.min(ftMax(lv), Math.max(100, store.ftr.spd | 0)) / 100, shield0: Math.min(ftShMax(lv), Math.max(0, store.ftr.sh | 0)) }; }
   const t = TRAIL[id] || {}, o = {}, m = (1 + .25 * (lv - 1)) * TNERF;
   for (const a of ['spd', 'turnM', 'durM', 'coinM']) if (t[a]) o[a] = Math.round((1 + (t[a] - 1) * m) * 1000) / 1000;
   if (t.shield0) o.shield0 = Math.round(t.shield0 * m * 10) / 10;
@@ -665,7 +668,7 @@ function trailPerk(id, lv) {
   lv = lv || tlvOf(id);
   if (id === 'none') return 'Uses your skin\'s own trail. No extra ability.';
   if (id === 'smart') { const c = smartTrailOk(store.smartT) ? store.smartT : 'rainbow'; return 'Copying ' + TRAIL[c].name + ': ' + trailPerk(c, lv).replace(/^Friend powers: /, '').replace(/^./, m => m.toLowerCase()); }
-  if (id === 'friend') { return 'Friend powers: speed up to ' + friendMax(lv) + '%, spawn shield up to ' + friendShMax(lv) + 's, any look you like'; }
+  if (id === 'friend') { return 'Friend powers: speed up to ' + ftMax(lv) + '%, spawn shield up to ' + ftShMax(lv) + 's, any look you like'; }
   const o = trailStats(id, lv), t = [];
   if (o.spd) t.push('+' + Math.round((o.spd - 1) * 1000) / 10 + '% speed');
   if (o.turnM) t.push('+' + Math.round((o.turnM - 1) * 100) + '% turning');
@@ -1193,10 +1196,10 @@ $('pup').addEventListener('click', e => {
 // friend trail settings on the pause screen (only while that trail is on)
 function paintFtp2() {
   const on = !!frTrail() && store.trails.includes(frTrail()); $('ftp2').hidden = !on; if (!on) return;
-  const lv = tlvOf(frTrail()), F = store.ftr; F.spd = Math.min(friendMax(lv), Math.max(100, F.spd | 0)); F.sh = Math.min(friendShMax(lv), Math.max(0, F.sh | 0));
+  const lv = tlvOf(frTrail()), F = store.ftr; F.spd = Math.min(ftMax(lv), Math.max(100, F.spd | 0)); F.sh = Math.min(ftShMax(lv), Math.max(0, F.sh | 0));
   $('ftLook2').innerHTML = Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('');
-  $('ftSpd2').max = friendMax(lv); $('ftSpd2').value = F.spd; $('ftSpdV2').textContent = F.spd + '%';
-  $('ftSh2').max = friendShMax(lv); $('ftSh2').value = F.sh; $('ftShV2').textContent = F.sh + 's';
+  $('ftSpd2').max = ftMax(lv); $('ftSpd2').value = F.spd; $('ftSpdV2').textContent = F.spd + '%';
+  $('ftSh2').max = ftShMax(lv); $('ftSh2').value = F.sh; $('ftShV2').textContent = F.sh + 's';
 }
 $('ftLook2').addEventListener('change', e => { store.ftr.look = e.target.value; save(); if (human) human.tlook = lookOf('friend'); });
 $('ftSpd2').addEventListener('input', e => { store.ftr.spd = +e.target.value; save(); $('ftSpdV2').textContent = store.ftr.spd + '%'; refreshHumanStats(); });
@@ -1374,8 +1377,8 @@ function renderTShop() {
     if (t.id === 'smart' && have) btn += `<div class="frt smt"><select data-smt aria-label="Ability to copy">${TRAILS.filter(x => smartTrailOk(x.id)).map(x => `<option value="${x.id}" ${store.smartT === x.id ? 'selected' : ''}>Copy: ${esc(x.name)}</option>`).join('')}</select></div>`;
     if (have && (t.id === 'friend' || (t.id === 'smart' && store.smartT === 'friend'))) { const lv = tlvOf(t.id), F = store.ftr;
       btn += `<div class="frt"><select data-fl aria-label="Friend trail look">${Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('')}</select>`
-        + `<div class="sens"><label>Speed <b>${Math.min(friendMax(lv), F.spd)}%</b></label><input type="range" data-ft="spd" min="100" max="${friendMax(lv)}" step="5" value="${Math.min(friendMax(lv), F.spd)}"></div>`
-        + `<div class="sens"><label>Spawn shield <b>${Math.min(friendShMax(lv), F.sh)}s</b></label><input type="range" data-ft="sh" min="0" max="${friendShMax(lv)}" step="1" value="${Math.min(friendShMax(lv), F.sh)}"></div></div>`; }
+        + `<div class="sens"><label>Speed <b>${Math.min(ftMax(lv), F.spd)}%</b></label><input type="range" data-ft="spd" min="100" max="${ftMax(lv)}" step="2" value="${Math.min(ftMax(lv), F.spd)}"></div>`
+        + `<div class="sens"><label>Spawn shield <b>${Math.min(ftShMax(lv), F.sh)}s</b></label><input type="range" data-ft="sh" min="0" max="${ftShMax(lv)}" step="1" value="${Math.min(ftShMax(lv), F.sh)}"></div></div>`; }
     return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-tpv="${t.id}"></canvas><span class="tag" style="background:${RAR[t.r].col}">${RAR[t.r].name}</span><span class="th">${t.hol ? HOL[t.hol].name + ' · ' : ''}${lookOf(t.id) ? LOOKS[lookOf(t.id)] + ' look' : 'Matches your skin'}</span><b>${t.name}</b>${have && t.id !== 'none' ? `<span class="lv">Level ${tlvOf(t.id)} of ${MAXLV}</span>` : ''}<small>${trailPerk(t.id, have ? tlvOf(t.id) : 1)}</small>${have && t.id !== 'none' && tlvOf(t.id) < MAXLV ? `<small class="tnx">Next level: ${trailPerk(t.id, tlvOf(t.id) + 1).replace(/^Friend powers: /, '')}</small>` : ''}${btn}</div>`;
   }).join('');
   for (const c of $('trails').querySelectorAll('canvas')) drawSkinPreview(c, store.skin, lookOf(c.dataset.tpv));
