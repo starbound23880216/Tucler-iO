@@ -252,7 +252,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:50 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:52 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -1911,7 +1911,7 @@ function drawHead(g, hx, hy, S, p, label) {
     g.fillStyle = 'rgba(230,245,255,.8)';
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(-r*.45, s*r*1.05, r*.55, r*.32, s*.5, 0, 7); g.fill(); }
   }
-  const BODY = { tiger: ['#ff8c1a', '#b35a00'], shark: ['#7d93a8', '#4a5d70'], pizza: ['#f6c56b', '#c98a3a'], donut: ['#d9a066', '#9c6a38'], rocket: ['#e9ecf2', '#a3abba'], phoenix: ['#ff5d2a', '#a8300f'], wizard: ['#5a3fb0', '#2e1f66'], snowman: ['#eef3ff', '#a9b8d6'], dev: ['#0f1115', '#1f7a12'], penguin: ['#22243a', '#0d0e1a'], lava: ['#3b1612', '#1c0a08'], galaxy: ['#1c1450', '#0b0726'], cactus: ['#3fa34d', '#24662e'], smart: ['#2b6fd6', '#163d80'] }[sk];
+  const BODY = { tiger: ['#ff8c1a', '#b35a00'], shark: ['#7d93a8', '#4a5d70'], pizza: ['#f6c56b', '#c98a3a'], donut: ['#d9a066', '#9c6a38'], rocket: ['#e9ecf2', '#a3abba'], phoenix: ['#ff5d2a', '#a8300f'], wizard: ['#5a3fb0', '#2e1f66'], snowman: ['#eef3ff', '#a9b8d6'], dev: ['#0f1115', '#1f7a12'], penguin: ['#22243a', '#0d0e1a'], lava: ['#3b1612', '#1c0a08'], galaxy: ['#1c1450', '#0b0726'], cactus: ['#3fa34d', '#24662e'], smart: ['#c3cede', '#6b7a90'] }[sk];
   const bc = BODY ? BODY[0] : p.col, bd = BODY ? BODY[1] : p.dark;
   g.fillStyle = bd; rr(g, -r, -r + S*.12, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
   g.fillStyle = bc; rr(g, -r, -r, 2*r, 2*r, sk === 'ghost' || sk === 'snowman' ? r*.9 : r*.4); g.fill();
@@ -1938,9 +1938,6 @@ function drawHead(g, hx, hy, S, p, label) {
   if (sk === 'galaxy') { g.fillStyle = '#fff'; for (const [a1, b1, z] of [[-.7, -.5, .09], [-.3, .6, .07], [-.75, .3, .05], [.05, -.75, .06], [-.2, -.2, .05], [.55, .75, .05]]) { g.beginPath(); g.arc(a1*r, b1*r, z*r, 0, 7); g.fill(); } g.fillStyle = 'rgba(199,125,255,.45)'; g.beginPath(); g.ellipse(-r*.3, 0, r*.6, r*.22, -.6, 0, 7); g.fill(); }
   if (sk === 'knight') { g.fillStyle = '#c9d1dc'; rr(g, r*.05, -r*.85, r*.8, r*1.7, r*.25); g.fill(); g.fillStyle = '#16132e'; g.fillRect(r*.38, -r*.6, r*.14, r*1.2); }
   if (sk === 'friend') { g.fillStyle = '#ff4d8d'; g.beginPath(); g.moveTo(-r*.45, r*.3); g.bezierCurveTo(-r*1.05, -r*.05, -r*.75, -r*.6, -r*.45, -r*.25); g.bezierCurveTo(-r*.15, -r*.6, r*.15, -r*.05, -r*.45, r*.3); g.fill(); }
-  if (sk === 'smart') { // graduation cap with a gold tassel
-    g.fillStyle = '#14142b'; g.beginPath(); g.moveTo(-r*.95, 0); g.lineTo(-r*.1, -r*.95); g.lineTo(r*.2, 0); g.lineTo(-r*.1, r*.95); g.closePath(); g.fill();
-    g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(-r*.35, 0, r*.12, 0, 7); g.fill(); g.strokeStyle = '#ffd23f'; g.lineWidth = r*.08; g.beginPath(); g.moveTo(-r*.35, 0); g.lineTo(-r*.7, r*.55); g.stroke(); g.fillRect(-r*.8, r*.5, r*.18, r*.22); }
   if (sk === 'frog') {
     for (const s of [-1, 1]) {
       g.fillStyle = p.col; g.beginPath(); g.arc(r*.25, s*r*.82, r*.42, 0, 7); g.fill();
@@ -1955,6 +1952,18 @@ function drawHead(g, hx, hy, S, p, label) {
     for (const s of [-1, 1]) g.fillRect(r*.22, s*r*.38 - r*.14, r*.3, r*.28);
     g.strokeStyle = '#39ff14'; g.lineWidth = Math.max(1, r*.12); g.lineCap = 'round';
     g.beginPath(); g.moveTo(-r*.25, -r*.45); g.lineTo(-r*.6, 0); g.lineTo(-r*.25, r*.45); g.stroke();
+  } else if (sk === 'smart') {
+    // smart robot: steel head, two antennas with a blinking bulb, side bolts, visor with glowing eyes and a speaker grille
+    g.strokeStyle = '#4a5568'; g.lineWidth = r*.1; g.lineCap = 'round';
+    for (const s2 of [-1, 1]) { g.beginPath(); g.moveTo(-r*.6, s2*r*.35); g.lineTo(-r*1.65, s2*r*.75); g.stroke(); }
+    const blink = .55 + .45 * Math.sin(tNow * 6);
+    for (const s2 of [-1, 1]) { g.fillStyle = s2 < 0 ? `rgba(255,93,115,${blink})` : `rgba(94,200,255,${1.4 - blink})`; g.beginPath(); g.arc(-r*1.72, s2*r*.78, r*.2, 0, 7); g.fill(); }
+    g.fillStyle = '#8796ab'; for (const s2 of [-1, 1]) { g.beginPath(); g.arc(-r*.15, s2*r*.88, r*.13, 0, 7); g.fill(); }
+    g.fillStyle = '#1a2233'; rr(g, r*.05, -r*.72, r*.72, r*1.44, r*.22); g.fill();
+    g.fillStyle = '#5ec8ff'; for (const s2 of [-1, 1]) { g.beginPath(); g.arc(r*.42, s2*r*.36, r*.17, 0, 7); g.fill(); }
+    g.fillStyle = '#e8f7ff'; for (const s2 of [-1, 1]) { g.beginPath(); g.arc(r*.47, s2*r*.36 - r*.05, r*.06, 0, 7); g.fill(); }
+    g.fillStyle = '#5ec8ff'; for (let k = -1; k <= 1; k++) g.fillRect(r*.16, k*r*.16 - r*.04, r*.1, r*.08);
+    g.strokeStyle = '#6b7a90'; g.lineWidth = r*.06; g.beginPath(); g.moveTo(-r*.45, -r*.5); g.lineTo(-r*.45, r*.5); g.stroke();
   } else if (sk === 'robo') {
     g.fillStyle = '#16132e'; rr(g, r*.05, -r*.75, r*.75, r*1.5, r*.25); g.fill();
     g.fillStyle = '#7df9ff'; g.fillRect(r*.45, -r*.55, r*.14, r*1.1);
