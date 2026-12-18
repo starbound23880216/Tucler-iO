@@ -42,15 +42,16 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 .fsb svg{width:22px;height:22px}
 .fsm{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5}
 .fsm[hidden]{display:none}
-.qrb{right:62px}
-#qrov{position:fixed;inset:0;z-index:30;background:rgba(10,8,30,.85);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
-#qrov[hidden]{display:none}
-#qrov .qc{background:#1d1b42;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;max-width:min(92vw,340px)}
-#qrov h2{margin:0 0 4px;font-size:20px}
-#qrov p{margin:6px 0;font-size:13px;opacity:.85}
+.qrb{right:62px}.setb{right:114px}
+#setov,#qrov{position:fixed;inset:0;z-index:30;background:rgba(10,8,30,.85);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
+#setov[hidden],#qrov[hidden]{display:none}
+#setov .qc,#qrov .qc{background:#1d1b42;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center;max-width:min(92vw,340px)}
+#setov h2,#qrov h2{margin:0 0 4px;font-size:20px}
+#setov p,#qrov p{margin:6px 0;font-size:13px;opacity:.85}
 .qrimg{width:220px;height:220px;max-width:70vw;max-height:70vw;background:#fff;border-radius:10px;display:block;margin:10px auto;image-rendering:pixelated}
-#qrov .row{display:flex;gap:8px;justify-content:center;margin-top:10px}
-#qrov .row button{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#22204a);color:var(--ink);font:inherit;cursor:pointer}
+#setov .row,#qrov .row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+#setov .row button,#qrov .row button{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg,#22204a);color:var(--ink);font:inherit;cursor:pointer}
+#setov .qc{width:min(92vw,340px)}
 #qrurl{word-break:break-all;font-size:12px}
 #fsnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(90vw,420px);text-align:center}
 #fsnote[hidden]{display:none}
@@ -220,6 +221,10 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
 <div id="qrov" hidden><div class="qc"><h2>Play on another device</h2><p>Scan with your phone or tablet camera.</p><svg class="qrimg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#000" d="M2 2.5h7m1 0h10m1 0h1m1 0h1m1 0h1m2 0h7m-33 1h1m5 0h1m3 0h2m1 0h1m3 0h1m3 0h2m1 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h2m5 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h1m2 0h3m2 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m6 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m1 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h2m1 0h1m1 0h2m2 0h1m2 0h3m-23 1h7m4 0h2m1 0h6m1 0h3m2 0h2m3 0h1m-32 1h2m1 0h1m2 0h1m2 0h4m2 0h2m1 0h1m1 0h3m2 0h2m1 0h2m1 0h1m-33 1h2m2 0h3m2 0h1m7 0h1m3 0h2m1 0h2m2 0h1m1 0h1m-30 1h2m1 0h1m3 0h3m1 0h1m2 0h1m5 0h5m2 0h3m1 0h1m-32 1h3m1 0h3m1 0h1m2 0h1m2 0h2m1 0h2m2 0h1m1 0h2m2 0h2m1 0h1m-32 1h2m3 0h1m2 0h2m1 0h3m1 0h1m1 0h5m1 0h2m1 0h1m2 0h1m1 0h2m-27 1h2m2 0h1m3 0h2m2 0h1m1 0h3m2 0h3m3 0h1m-31 1h1m1 0h3m3 0h1m1 0h2m7 0h4m1 0h6m-31 1h4m2 0h1m4 0h1m2 0h1m1 0h1m1 0h3m1 0h2m1 0h1m1 0h2m3 0h1m-30 1h3m2 0h5m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h4m-29 1h3m3 0h1m1 0h3m1 0h1m1 0h1m1 0h1m6 0h2m1 0h1m-31 1h1m7 0h1m1 0h1m3 0h4m1 0h1m1 0h2m1 0h1m1 0h6m-32 1h1m3 0h1m1 0h2m1 0h2m7 0h1m3 0h1m1 0h1m2 0h3m-30 1h2m1 0h2m3 0h2m4 0h2m3 0h1m3 0h1m2 0h1m2 0h2m1 0h1m-33 1h1m1 0h1m2 0h2m4 0h1m2 0h1m1 0h3m3 0h1m4 0h1m1 0h1m1 0h1m-32 1h1m4 0h1m2 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h3m2 0h2m1 0h1m-33 1h1m3 0h1m1 0h3m5 0h2m4 0h1m1 0h7m2 0h2m-25 1h1m1 0h3m2 0h1m2 0h2m4 0h1m3 0h1m1 0h3m-33 1h7m1 0h3m3 0h3m4 0h4m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h1m2 0h1m4 0h1m1 0h2m1 0h1m1 0h2m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h6m2 0h1m1 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h1m1 0h5m2 0h2m2 0h1m3 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m2 0h8m1 0h2m-31 1h1m5 0h1m1 0h2m1 0h1m1 0h6m1 0h2m3 0h2m1 0h3m-31 1h7m5 0h1m1 0h1m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m1 0h1"/></svg>
 
 <p id="qrurl">https://starbound23880216.github.io/Tucler-iO/</p><p>Open it, then install it: on iPhone tap Share, then Add to Home Screen. On Android tap Install. It works offline. Coins and skins are saved per device.</p><div class="row"><button id="qrinst" hidden>Install app</button><button id="qrcopy">Copy link</button><button id="qrclose">Close</button></div></div></div>
+<button id="setbtn" class="fsb fsm setb" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<div id="setov" hidden><div class="qc"><h2>Settings</h2>
+    <div class="sens" style="margin:14px 0 6px"><label for="sens">Mouse sensitivity</label><input type="range" id="sens" min="25" max="250" step="5"><b id="sensV">100%</b></div>
+<div class="row"><button id="setclose">Done</button></div></div></div>
 <div id="fsnote" hidden></div>
 <div class="ov" id="menu">
   <div class="card">
@@ -231,7 +236,6 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off">
     <div id="sw" role="group" aria-label="Pick your colour" hidden></div>
     <div class="huerow"><label for="hue">Colour</label><input type="range" id="hue" min="0" max="359" step="1" aria-label="Colour slider"><i id="hueDot"></i></div>
-    <div class="sens"><label for="sens">Mouse sensitivity</label><input type="range" id="sens" min="25" max="250" step="5"><b id="sensV">100%</b></div>
     <div class="lvpick" id="lvpick"><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button></div>
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
@@ -244,7 +248,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 12:15 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 13:05 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -930,7 +934,7 @@ function think(p) {
 /* ---------- game flow ---------- */
 let startT = 0, camX = MC, camY = MC, camFollow = null, backTo = 'menu';
 const OVS = ['menu', 'over', 'clear', 'shop', 'paused', 'reveal'];
-function show(id) { for (const o of OVS) $(o).hidden = o !== id; $('hud').style.display = (id === null || id === 'paused') ? 'block' : 'none'; $('fs2').hidden = $('qrbtn').hidden = id === null || id === 'paused'; }
+function show(id) { for (const o of OVS) $(o).hidden = o !== id; $('hud').style.display = (id === null || id === 'paused') ? 'block' : 'none'; $('fs2').hidden = $('qrbtn').hidden = $('setbtn').hidden = id === null || id === 'paused'; }
 
 function randomSkin() { const pool = SKINS.filter(s => !SPECIAL.includes(s.r)); return Math.random() < .5 ? 'classic' : pool[Math.floor(Math.random() * pool.length)].id; }
 
@@ -1466,6 +1470,9 @@ async function toggleFs() {
 for (const id of ['fs', 'fs2', 'pfs']) $(id).addEventListener('click', toggleFs);
 $('qrbtn').addEventListener('click', () => { $('qrov').hidden = false; });
 $('qrclose').addEventListener('click', () => { $('qrov').hidden = true; });
+$('setbtn').addEventListener('click', () => { paintSens(); $('setov').hidden = false; });
+$('setclose').addEventListener('click', () => { $('setov').hidden = true; });
+$('setov').addEventListener('click', e => { if (e.target.id === 'setov') $('setov').hidden = true; });
 $('qrov').addEventListener('click', e => { if (e.target.id === 'qrov') $('qrov').hidden = true; });
 $('qrcopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('qrurl').textContent); $('qrcopy').textContent = 'Copied!'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('qrurl')); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); $('qrcopy').textContent = 'Link selected'; } setTimeout(() => $('qrcopy').textContent = 'Copy link', 1500); });
 document.addEventListener('fullscreenchange', () => { paintFs(); resize(); });
