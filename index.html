@@ -152,6 +152,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .skfind input,.skfind select{padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font:800 14px 'Nunito',system-ui,sans-serif}
 .skfind input{flex:1 1 180px;min-width:0}.skfind select{flex:1 1 140px}
 .skfind option,.skfind optgroup{background:#1d1b42;color:#fff}
+.sk small.tnx{color:#3ddc97;opacity:.9;min-height:0;font-size:12px}
 .sk .th{display:block;font-size:11px;opacity:.6;margin-top:2px}
 .frt{margin-top:6px;text-align:left}.frt select{width:100%;padding:6px;border-radius:8px;border:1px solid #ff8fc7;background:#2a1d3a;color:var(--ink);font:inherit;margin-bottom:6px}.frt .sens{margin:0 0 6px;display:block}.frt .sens input{accent-color:#ff8fc7;width:100%;display:block}.frt .sens label{display:flex;justify-content:space-between;font-size:12px}.frt .sens label b{font:800 12px Nunito,sans-serif;display:inline}
 .sknone{text-align:center;opacity:.7;font-size:14px}
@@ -250,7 +251,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:15 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:16 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -548,6 +549,7 @@ function normStore(o) {
   if (!o.trails.includes('none')) o.trails.unshift('none');
   o.trails = o.trails.filter(x => x !== 'friend'); if (fr) o.trails.push('friend'); // the Friend trail comes with the Friend skin
   if (!o.trails.includes(o.trail)) o.trail = 'none';
+  if (!o.tlv || typeof o.tlv !== 'object') o.tlv = {};
   if (!o.ftr || typeof o.ftr !== 'object') o.ftr = { spd: 100, sh: 2, look: 'rainbow' };
   if (!o.lbar || typeof o.lbar !== 'object') o.lbar = {}; // level bar: land % banked from knockouts, per level
   return o;
@@ -617,11 +619,15 @@ function perkText(id, lv) {
 }
 if (!SKIN[store.skin]) store.skin = 'classic';
 // trail ability: friend trail uses its own sliders (limits follow the Friend skin's level)
-function trailStats(id) {
-  id = id || store.trail;
-  if (id === 'friend') { const lv = slvOf('friend'); return { spd: Math.min(friendMax(lv), Math.max(100, store.ftr.spd | 0)) / 100, shield0: Math.min(friendShMax(lv), Math.max(0, store.ftr.sh | 0)) }; }
-  const t = TRAIL[id] || {}, o = {};
-  for (const a of ['spd', 'turnM', 'durM', 'coinM', 'shield0']) if (t[a]) o[a] = t[a];
+const tlvOf = id => Math.min(MAXLV, Math.max(1, (store.tlv || {})[id] | 0));
+const tupCost = id => UPC[TRAIL[id].r] * tlvOf(id);
+// each trail level adds 25% to the trail's bonuses (level 5 doubles them), same as skins
+function trailStats(id, lv) {
+  id = id || store.trail; lv = lv || tlvOf(id);
+  if (id === 'friend') { return { spd: Math.min(friendMax(lv), Math.max(100, store.ftr.spd | 0)) / 100, shield0: Math.min(friendShMax(lv), Math.max(0, store.ftr.sh | 0)) }; }
+  const t = TRAIL[id] || {}, o = {}, m = 1 + .25 * (lv - 1);
+  for (const a of ['spd', 'turnM', 'durM', 'coinM']) if (t[a]) o[a] = Math.round((1 + (t[a] - 1) * m) * 1000) / 1000;
+  if (t.shield0) o.shield0 = Math.round(t.shield0 * m * 10) / 10;
   return o;
 }
 const trailSpd = () => trailStats().spd || 1;
@@ -633,14 +639,15 @@ function applyTrail(p, skipSpd) {
   p.tlook = lookOf(store.trail);
 }
 const lookOf = id => id === 'friend' ? (LOOKS[store.ftr.look] ? store.ftr.look : 'rainbow') : (TRAIL[id] && TRAIL[id].look) || null;
-function trailPerk(id) {
+function trailPerk(id, lv) {
+  lv = lv || tlvOf(id);
   if (id === 'none') return 'Uses your skin\'s own trail. No extra ability.';
-  if (id === 'friend') { const lv = slvOf('friend'); return 'Friend powers: speed up to ' + friendMax(lv) + '%, spawn shield up to ' + friendShMax(lv) + 's, any look you like'; }
-  const o = trailStats(id), t = [];
-  if (o.spd) t.push('+' + Math.round((o.spd - 1) * 100) + '% speed');
+  if (id === 'friend') { return 'Friend powers: speed up to ' + friendMax(lv) + '%, spawn shield up to ' + friendShMax(lv) + 's, any look you like'; }
+  const o = trailStats(id, lv), t = [];
+  if (o.spd) t.push('+' + Math.round((o.spd - 1) * 1000) / 10 + '% speed');
   if (o.turnM) t.push('+' + Math.round((o.turnM - 1) * 100) + '% turning');
-  if (o.durM) t.push('power-ups ' + o.durM + 'x as long');
-  if (o.coinM) t.push(o.coinM + 'x coins');
+  if (o.durM) t.push('power-ups ' + +o.durM.toFixed(2) + 'x as long');
+  if (o.coinM) t.push(+o.coinM.toFixed(2) + 'x coins');
   if (o.shield0) t.push('+' + o.shield0 + 's spawn shield');
   const s2 = t.join(', '); return s2[0].toUpperCase() + s2.slice(1);
 }
@@ -1314,18 +1321,23 @@ function renderTShop() {
     const have = store.trails.includes(t.id), on = store.trail === t.id;
     const where = t.hol ? (ah && ah.id === t.hol ? 'In the ' + HOL[t.hol].name + ' crate' : 'Returns for ' + HOL[t.hol].name) : 'Find in a crate';
     let btn = on ? '<button class="eq" disabled>Equipped</button>' : have ? `<button data-teq="${t.id}">Equip</button>` : `<button disabled>${where}</button>`;
-    if (t.id === 'friend' && have) { const lv = slvOf('friend'), F = store.ftr;
+    if (have && t.id !== 'none') { const tl = tlvOf(t.id), tc = tupCost(t.id);
+      btn += tl >= MAXLV ? '<button class="up" disabled>Max level</button>' : `<button class="up" data-tup="${t.id}" ${store.coins < tc ? 'disabled' : ''}>Upgrade · ${tc}</button>`; }
+    if (t.id === 'friend' && have) { const lv = tlvOf('friend'), F = store.ftr;
       btn += `<div class="frt"><select data-fl aria-label="Friend trail look">${Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('')}</select>`
         + `<div class="sens"><label>Speed <b id="ftSpdV">${Math.min(friendMax(lv), F.spd)}%</b></label><input type="range" data-ft="spd" min="100" max="${friendMax(lv)}" step="5" value="${Math.min(friendMax(lv), F.spd)}"></div>`
         + `<div class="sens"><label>Spawn shield <b id="ftShV">${Math.min(friendShMax(lv), F.sh)}s</b></label><input type="range" data-ft="sh" min="0" max="${friendShMax(lv)}" step="1" value="${Math.min(friendShMax(lv), F.sh)}"></div></div>`; }
-    return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-tpv="${t.id}"></canvas><span class="tag" style="background:${RAR[t.r].col}">${RAR[t.r].name}</span><span class="th">${t.hol ? HOL[t.hol].name + ' · ' : ''}${lookOf(t.id) ? LOOKS[lookOf(t.id)] + ' look' : 'Matches your skin'}</span><b>${t.name}</b><small>${trailPerk(t.id)}</small>${btn}</div>`;
+    return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-tpv="${t.id}"></canvas><span class="tag" style="background:${RAR[t.r].col}">${RAR[t.r].name}</span><span class="th">${t.hol ? HOL[t.hol].name + ' · ' : ''}${lookOf(t.id) ? LOOKS[lookOf(t.id)] + ' look' : 'Matches your skin'}</span><b>${t.name}</b>${have && t.id !== 'none' ? `<span class="lv">Level ${tlvOf(t.id)} of ${MAXLV}</span>` : ''}<small>${trailPerk(t.id, have ? tlvOf(t.id) : 1)}</small>${have && t.id !== 'none' && tlvOf(t.id) < MAXLV ? `<small class="tnx">Next level: ${trailPerk(t.id, tlvOf(t.id) + 1).replace(/^Friend powers: /, '')}</small>` : ''}${btn}</div>`;
   }).join('');
   for (const c of $('trails').querySelectorAll('canvas')) drawSkinPreview(c, store.skin, lookOf(c.dataset.tpv));
 }
 $('tq').addEventListener('input', renderTShop);
 $('tshow').addEventListener('change', renderTShop);
 $('tchests').addEventListener('click', e => { const b = e.target.closest('button[data-topen]'); if (b) openTrailCrate(b.dataset.topen); });
-$('trails').addEventListener('click', e => { const b = e.target.closest('button[data-teq]'); if (b) { store.trail = b.dataset.teq; save(); renderTShop(); } });
+$('trails').addEventListener('click', e => {
+  const b = e.target.closest('button[data-teq]'); if (b) { store.trail = b.dataset.teq; save(); renderTShop(); }
+  const u = e.target.closest('button[data-tup]'); if (u) { const id = u.dataset.tup, c = tupCost(id); if (store.coins >= c && tlvOf(id) < MAXLV) { store.coins -= c; store.tlv[id] = tlvOf(id) + 1; save(); renderTShop(); refreshMenu(); } }
+});
 $('trails').addEventListener('change', e => { if (e.target.dataset.fl !== undefined) { store.ftr.look = e.target.value; save(); renderTShop(); } });
 $('trails').addEventListener('input', e => { const k = e.target.dataset.ft; if (!k) return;
   store.ftr[k] = +e.target.value; save();
