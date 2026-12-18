@@ -250,7 +250,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:12 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:15 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -475,14 +475,14 @@ const TRAILS = [
 ];
 const TRAIL = Object.fromEntries(TRAILS.map(t => [t.id, t]));
 const TCRATES = [
-  { id: 'twood', name: 'Wooden trail crate', price: 60, body: '#8a5a2b', trim: '#d9a066', odds: { common: 70, rare: 24, epic: 5, legendary: 1 } },
-  { id: 'tsilver', name: 'Silver trail crate', price: 150, body: '#6d8299', trim: '#bff3ff', odds: { common: 35, rare: 45, epic: 16, legendary: 4 } },
-  { id: 'tgold', name: 'Gold trail crate', price: 280, body: '#c98f00', trim: '#ffe36b', odds: { rare: 45, epic: 40, legendary: 15 } },
-  { id: 'tcosmic', name: 'Cosmic trail crate', price: 480, body: '#3b1f9e', trim: '#7cf7ff', odds: { epic: 60, legendary: 40 } },
+  { id: 'twood', name: 'Wooden trail crate', price: 75, body: '#8a5a2b', trim: '#d9a066', odds: { common: 70, rare: 24, epic: 5, legendary: 1 } },
+  { id: 'tsilver', name: 'Silver trail crate', price: 180, body: '#6d8299', trim: '#bff3ff', odds: { common: 35, rare: 45, epic: 16, legendary: 4 } },
+  { id: 'tgold', name: 'Gold trail crate', price: 350, body: '#c98f00', trim: '#ffe36b', odds: { rare: 45, epic: 40, legendary: 15 } },
+  { id: 'tcosmic', name: 'Cosmic trail crate', price: 600, body: '#3b1f9e', trim: '#7cf7ff', odds: { epic: 60, legendary: 40 } },
 ];
 function shopTCrates() {
   const h = activeHoliday(); if (!h || !TRAILS.some(t => t.hol === h.id)) return TCRATES;
-  return [{ id: 'thol', hol: h.id, name: h.name + ' trail crate', price: 600, body: h.body, trim: h.trim, odds: { holiday: 100 } }, ...TCRATES];
+  return [{ id: 'thol', hol: h.id, name: h.name + ' trail crate', price: 800, body: h.body, trim: h.trim, odds: { holiday: 100 } }, ...TCRATES];
 }
 const POWERS = [
   { id: 'turbo', name: 'Turbo', dur: 5, col: '#ff8c42' },
