@@ -122,6 +122,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .pup .ph{display:flex;align-items:center;gap:10px}.pup canvas{width:48px;height:48px;flex:none}
 .pup b{font:400 17px 'Lilita One',system-ui,sans-serif}.pup small{display:block;opacity:.8}
 .pup .pv{width:100%;margin-top:6px;font-size:12px}
+.pup select,.ftsel{width:100%;margin:0 0 8px;padding:7px;border-radius:8px;border:1px solid var(--line);background:#22204a;color:var(--ink);font:inherit}.ftsel{border-color:#ff8fc7}.pup small.tnx{color:#3ddc97;opacity:.9}
 .pup button{width:100%;min-height:40px;margin-top:8px;border-radius:10px;border:0;background:#7b5cff;color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer}
 .pup button:disabled{background:rgba(255,255,255,.12);color:rgba(255,255,255,.6);cursor:default}
 .uprow{display:flex;gap:6px;align-items:stretch}.uprow .up{flex:1}
@@ -251,7 +252,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:17 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:19 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -348,6 +349,10 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <div class="devp frp" id="frp2" hidden><h4>Friend powers</h4>
       <div class="sens"><label for="fSpd2">Speed</label><input type="range" id="fSpd2" min="100" step="5" data-f="spd"><b id="fSpdV2"></b></div>
       <div class="sens"><label for="fSh2">Spawn shield</label><input type="range" id="fSh2" min="1" step="1" data-f="sh"><b id="fShV2"></b></div></div>
+    <div class="devp frp" id="ftp2" hidden><h4>Friend trail</h4>
+      <select id="ftLook2" class="ftsel" aria-label="Friend trail look"></select>
+      <div class="sens"><label for="ftSpd2">Speed</label><input type="range" id="ftSpd2" min="100" step="5"><b id="ftSpdV2"></b></div>
+      <div class="sens"><label for="ftSh2">Spawn shield</label><input type="range" id="ftSh2" min="0" step="1"><b id="ftShV2"></b></div></div>
     <button class="go2" id="pfs">Full screen</button>
     <button class="go2" id="quit">Quit to menu</button>
   </div>
@@ -1137,24 +1142,48 @@ function levelClear() {
 }
 
 // pause screen: upgrade the skin you're wearing, applied to the game in progress
-function paintPauseUp() {
-  const id = store.skin, s = SKIN[id]; if (!s) return;
-  const lv = slvOf(id), cost = upCost(id), max = lv >= MAXLV;
-  $('pup').innerHTML = `<div class="ph"><canvas width="96" height="96" id="pupc"></canvas><div><b>${esc(s.name)}</b><small>Level ${lv} of ${MAXLV} · ${store.coins} coins</small></div></div><small>${perkText(id, lv)}</small>${upgradePreview(id)}<button id="pupb" ${max || store.coins < cost ? 'disabled' : ''}>${max ? 'Max level' : store.coins < cost ? 'Upgrade · ' + cost + ' (need ' + (cost - store.coins) + ' more)' : 'Upgrade · ' + cost + ' coins'}</button>`;
-  drawSkinPreview($('pupc'), id);
+// pause screen: upgrade any skin or trail you own, applied to the game in progress
+let pupSel = '';
+function refreshHumanStats() { // recompute the running player's stats from skin + trail (keeps shields and position)
+  if (!human || !human.alive) return;
+  const id = store.skin;
+  Object.assign(human, { spd: 1, turnM: 1, durM: 1, coinM: 1 }, skinStats(id, slvOf(id)));
+  if (id === 'friend') human.spd = Math.min(friendMax(slvOf('friend')), store.fspd) / 100;
+  if (id === 'dev') { const m = devMax(slvOf('dev')), d = store.dev; human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; }
+  applyTrail(human);
 }
+function paintPauseUp() {
+  const own = store.skins.filter(x => SKIN[x]), trs = store.trails.filter(x => x !== 'none' && TRAIL[x]);
+  if (!pupSel || !(pupSel.startsWith('s:') ? own.includes(pupSel.slice(2)) : trs.includes(pupSel.slice(2)))) pupSel = 's:' + store.skin;
+  const isT = pupSel.startsWith('t:'), id = pupSel.slice(2);
+  const opts = `<select id="pupSel" aria-label="Pick what to upgrade"><optgroup label="Skins">${own.map(x => `<option value="s:${x}" ${pupSel === 's:' + x ? 'selected' : ''}>${esc(SKIN[x].name)}${x === store.skin ? ' (wearing)' : ''} · Lv ${slvOf(x)}</option>`).join('')}</optgroup>${trs.length ? `<optgroup label="Trails">${trs.map(x => `<option value="t:${x}" ${pupSel === 't:' + x ? 'selected' : ''}>${esc(TRAIL[x].name)}${x === store.trail ? ' (on)' : ''} · Lv ${tlvOf(x)}</option>`).join('')}</optgroup>` : ''}</select>`;
+  const lv = isT ? tlvOf(id) : slvOf(id), cost = isT ? tupCost(id) : upCost(id), max = lv >= MAXLV, name = isT ? TRAIL[id].name : SKIN[id].name;
+  const perk = isT ? trailPerk(id, lv) : perkText(id, lv);
+  const prev = isT ? (max ? '' : `<small class="tnx">Next level: ${trailPerk(id, lv + 1).replace(/^Friend powers: /, '')}</small>`) : upgradePreview(id);
+  $('pup').innerHTML = `${opts}<div class="ph"><canvas width="96" height="96" id="pupc"></canvas><div><b>${esc(name)}</b><small>Level ${lv} of ${MAXLV} · ${store.coins} coins</small></div></div><small>${perk}</small>${prev}<button id="pupb" ${max || store.coins < cost ? 'disabled' : ''}>${max ? 'Max level' : store.coins < cost ? 'Upgrade · ' + cost + ' (need ' + (cost - store.coins) + ' more)' : 'Upgrade · ' + cost + ' coins'}</button>`;
+  if (isT) drawSkinPreview($('pupc'), store.skin, lookOf(id)); else drawSkinPreview($('pupc'), id);
+  paintFtp2();
+}
+$('pup').addEventListener('change', e => { if (e.target.id === 'pupSel') { pupSel = e.target.value; paintPauseUp(); } });
 $('pup').addEventListener('click', e => {
   if (!e.target.closest('#pupb')) return;
-  const id = store.skin, c = upCost(id);
-  if (store.coins < c || slvOf(id) >= MAXLV) return;
-  store.coins -= c; store.slv[id] = slvOf(id) + 1; save();
-  if (human && human.alive) { // new stats take effect now
-    const keep = { spd: human.spd, inv: human.inv, devSh: human.devSh };
-    Object.assign(human, { spd: 1, turnM: 1, durM: 1, coinM: 1 }, skinStats(id, slvOf(id)));
-    if (id === 'dev' || id === 'friend') { Object.assign(human, keep); applyTrail(human, true); } else applyTrail(human); // trail ability stays on
-  }
+  const isT = pupSel.startsWith('t:'), id = pupSel.slice(2), c = isT ? tupCost(id) : upCost(id), lv = isT ? tlvOf(id) : slvOf(id);
+  if (store.coins < c || lv >= MAXLV) return;
+  store.coins -= c; if (isT) store.tlv[id] = lv + 1; else store.slv[id] = lv + 1; save();
+  if (isT ? id === store.trail : id === store.skin) refreshHumanStats(); // new stats take effect now
   $('coinN').textContent = store.coins; paintPauseUp(); paintDev(); paintFriend(); refreshMenu();
 });
+// friend trail settings on the pause screen (only while that trail is on)
+function paintFtp2() {
+  const on = store.trail === 'friend' && store.trails.includes('friend'); $('ftp2').hidden = !on; if (!on) return;
+  const lv = tlvOf('friend'), F = store.ftr; F.spd = Math.min(friendMax(lv), Math.max(100, F.spd | 0)); F.sh = Math.min(friendShMax(lv), Math.max(0, F.sh | 0));
+  $('ftLook2').innerHTML = Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('');
+  $('ftSpd2').max = friendMax(lv); $('ftSpd2').value = F.spd; $('ftSpdV2').textContent = F.spd + '%';
+  $('ftSh2').max = friendShMax(lv); $('ftSh2').value = F.sh; $('ftShV2').textContent = F.sh + 's';
+}
+$('ftLook2').addEventListener('change', e => { store.ftr.look = e.target.value; save(); if (human) human.tlook = lookOf('friend'); });
+$('ftSpd2').addEventListener('input', e => { store.ftr.spd = +e.target.value; save(); $('ftSpdV2').textContent = store.ftr.spd + '%'; refreshHumanStats(); });
+$('ftSh2').addEventListener('input', e => { store.ftr.sh = +e.target.value; save(); $('ftShV2').textContent = store.ftr.sh + 's'; if (human && human.alive) human.fx.shield = store.ftr.sh; });
 let pausedAt = 0;
 function setPause(v) {
   if (mode !== 'play') return;
@@ -1463,7 +1492,7 @@ document.addEventListener('touchstart', e => {
 }, { capture: true, passive: false });
 // while paused, a left click (or tap) on the dimmed area or the card itself resumes
 $('paused').addEventListener('click', e => {
-  if (e.target.closest('button,input,label,.sens,.pup') || performance.now() - pausedAt < 450) return;
+  if (e.target.closest('button,input,label,select,.sens,.pup,.devp') || performance.now() - pausedAt < 450) return;
   setPause(false);
 });
 cv.addEventListener('pointerdown', e => {
