@@ -146,6 +146,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .codemsg{margin-top:8px;font-size:14px;font-weight:800}
 .codemsg.ok{color:#3ddc97}.codemsg.bad{color:#ff5d8f}
 .newg{font-size:16px;min-height:38px;opacity:.85}
+#setov .newg{width:100%;margin-top:8px}#setov p.setnote{font-size:12px;margin:4px 0 0}
 .newg.warn{border-color:#ff5d8f;color:#ff5d8f;opacity:1}
 .meta{display:flex;justify-content:center;gap:18px;font-size:15px;margin-bottom:12px;flex-wrap:wrap}
 .meta b{font:400 20px 'Lilita One',sans-serif;color:var(--gold)}
@@ -227,7 +228,8 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
 <button id="setbtn" class="fsb fsm setb" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div id="setov" hidden><div class="qc"><h2>Settings</h2>
     <div class="sens" style="margin:14px 0 6px"><label for="sens">Mouse sensitivity</label><input type="range" id="sens" min="25" max="250" step="5"><b id="sensV">100%</b></div>
-<div class="row"><button id="setclose">Done</button></div></div></div>
+<button class="go2 newg" id="newGame">New game in this slot</button>
+<p class="setnote">Erases the save slot you have picked on the menu.</p><div class="row"><button id="setclose">Done</button></div></div></div>
 <div id="fsnote" hidden></div>
 <div class="ov" id="menu">
   <div class="card">
@@ -243,7 +245,6 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
     <button class="go2" id="tshop1">Trail shop</button>
-    <button class="go2 newg" id="newGame">New game in this slot</button>
     <form class="redeem" id="redeem" autocomplete="off"><input id="code" maxlength="20" placeholder="Got a code? Type it here" aria-label="Redeem code" autocapitalize="characters" autocorrect="off" spellcheck="false"><button id="codeGo">Redeem</button></form>
     <div class="codemsg" id="codemsg" hidden></div>
     <div class="owner" id="ownerCodes" hidden></div>
@@ -252,7 +253,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:54 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 23:34 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -1430,9 +1431,10 @@ const CODES = {
   'wdy5xe': { chest: 'silver', coins: 300 },
   '36331n': { chest: 'gold' },
   '1a7sqmw': { chest: 'cosmic', coins: 500 },
+  '1nxodoa': { all: 5 },
 };
 // owner device: a private owner code unlocks the code list, only on the device it was typed on
-const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlDp+x/Cg19eQOSuRaCw1Yp6NO3S77tlUlD3N6LjGEXgkTWK2Bl/gF0Cuykiy1QEFf8yq8fKAosbXPGp19xwYLj+KXWYSFvNw1IaD1pxS+fYG7CpncXamG6coOUC9iVQL2f544Uq2UaV3vmWQDC++T83dKw0AGyKEDHXrAkE9xPC/x6pdFL8BGtML1lVax82WPiEgQLxPa8I/S7hxYYXEtl7XOudOgbhsL7YtVO0zxETs+c2y41raaS8jsYitln2CbYewqqg8GlBX5X0C2TC8ui3fHEkjPpDpEA4mq13InemGGb5fM19E9BbjxqSWDQoE6Fzygr1yeFiZrKtvtM52jEaFteSL/SBbQP8YNxgE32I4=' };
+const OWNER = { h: '183fufl', blob: '+LW37CeNGwV+OO7d3e+qqSS7lx2w5RIrZn6XqGjrgqxUa6gvZXbpW3lyIN6Dbtl/o2KO5Dr7RH5M6fI9XvRUpNQZv2B2wIZm1Wyk9vzpYjPYUDdDMikvUF+mvsrgtTOpa+vh/Ls27N26nwQPwK/BUfFUAJyx8FuBSht2+N8mdKTFfCeMaTusspscX7HkWIU0VjvPcbycdYs+yJa3VblBsIs5MLZAu3edcbIUmPn/bCjlDp+x/Cg19eQOSuRaCw1Yp6NO3S77tlUlD3N6LjGEXgkTWK2Bl/gF0Cuykiy1QEFf8yq8fKAosbXPGp19xwYLj+KXWYSFvNw1IaD1pxS+fYG7CpncXamG6coOUC9iVQL2f544Uq2UaV3vmWQDC++T83dKw0AGyKEDHXrAkE9xPC/x6pdFL8BGtML1lVax82WPiEgQLxPa8I/S7hxYYXEtl7XOudOgbhsL7YtVO0zxETs+c2y41raaS8jsYitln2CbYewqqg8GlBX5X0C2TC8ui3fHEkjPpDpEA4mq13InemGGb5fM19E9BbjxqSWDQoE6Fzygr1yeFiZrKtvtM52jEaFteSL/SBbQP8YNxgE32P9hvLrid794CdXqWqjzjPE7JF2DL+iZ+z2AQVIePNr3btIuC2CtXDItrRy/+OP1sxi0wXyWYxYs559gKvfawjk2ZBM=' };
 function ownerList() {
   let pass = ''; try { pass = localStorage.getItem('tessera.owner') || ''; } catch (e) {}
   if (!pass || codeHash(pass) !== OWNER.h) return null;
@@ -1479,6 +1481,19 @@ $('redeem').addEventListener('submit', e => {
   if (used.includes(h)) { codeMsg('That code has already been used.', false); return; }
   used.push(h); try { localStorage.setItem('tessera.codes', JSON.stringify(used)); } catch (e2) {}
   $('code').value = '';
+  if (prize.all) { // open N of every skin chest and trail crate at once, results summed up
+    const got = {}, gotT = {}; let back = 0;
+    for (const c of shopChests()) for (let i = 0; i < prize.all; i++) { const res = rollChest(c); if (res.dup) back += Math.ceil(c.price / 2); else { store.skins.push(res.skin.id); got[res.skin.name] = 1; } }
+    for (const c of shopTCrates()) for (let i = 0; i < prize.all; i++) {
+      let roll = Math.random() * 100, rar = 'common'; for (const [r2, v] of Object.entries(c.odds)) { rar = r2; if ((roll -= v) < 0) break; }
+      const pool = TRAILS.filter(t => t.r === rar && (rar !== 'holiday' || t.hol === c.hol)), pick = pool[Math.floor(Math.random() * pool.length)];
+      if (store.trails.includes(pick.id)) back += Math.ceil(c.price / 2); else { store.trails.push(pick.id); gotT[pick.name] = 1; }
+    }
+    store.coins += back; save(); refreshMenu(); paintOwner();
+    const ns = Object.keys(got), nt = Object.keys(gotT);
+    codeMsg('Opened ' + prize.all + ' of every chest and trail crate! New skins: ' + (ns.join(', ') || 'none') + '. New trails: ' + (nt.join(', ') || 'none') + '. Repeats paid back ' + back + ' coins.', true);
+    return;
+  }
   const hol = prize.chest === 'holiday' ? activeHoliday() : null;
   if (prize.chest && (prize.chest !== 'holiday' || hol)) {
     if (prize.chest !== 'holiday' && prize.coins) store.coins += prize.coins;
