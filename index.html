@@ -153,8 +153,9 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .skfind input{flex:1 1 180px;min-width:0}.skfind select{flex:1 1 140px}
 .skfind option,.skfind optgroup{background:#1d1b42;color:#fff}
 .sk .th{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.frt{margin-top:6px;text-align:left}.frt select{width:100%;padding:6px;border-radius:8px;border:1px solid #ff8fc7;background:#2a1d3a;color:var(--ink);font:inherit;margin-bottom:6px}.frt .sens{margin:0 0 6px;display:block}.frt .sens input{accent-color:#ff8fc7;width:100%;display:block}.frt .sens label{display:flex;justify-content:space-between;font-size:12px}.frt .sens label b{font:800 12px Nunito,sans-serif;display:inline}
 .sknone{text-align:center;opacity:.7;font-size:14px}
-#skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0 4px}
+#skins,#trails{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0 4px}
 .sk{background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:14px;padding:8px 8px 10px}
 .sk.on{border-color:var(--gold)}
 .sk canvas{width:96px;height:96px;display:block;margin:0 auto}
@@ -175,7 +176,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .sk button.eq{background:#3ddc97;color:#0b2a1d}
 h3{font:400 22px 'Lilita One',sans-serif;margin:16px 0 4px;text-align:left}
 h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
-#chests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#chests,#tchests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .ch{background:rgba(255,255,255,.05);border-radius:14px;padding:8px 8px 10px;border:2px solid transparent}
 .ch canvas{width:100%;max-width:120px;aspect-ratio:6/5;display:block;margin:0 auto}
 .ch b{display:block;font:400 17px 'Lilita One',sans-serif}
@@ -194,7 +195,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
 #praise .ps{display:block;font:800 clamp(13px,2.6vw,18px) 'Nunito',system-ui,sans-serif;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-top:4px;letter-spacing:0}
 @keyframes praise{0%{transform:scale(.2) rotate(-8deg);opacity:0}14%{transform:scale(1.18) rotate(2deg);opacity:1}24%{transform:scale(1) rotate(0)}80%{transform:scale(1);opacity:1}100%{transform:scale(1.1) translateY(-14px);opacity:0}}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
-@media(max-width:600px){#chests{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#chests,#tchests{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
 @media(max-width:520px){#board{width:140px;padding:6px 8px}#mini{width:92px;height:92px}#pct{font-size:26px}#me{width:140px}#fx{width:130px}#feed{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 100px)}}
 @media(prefers-reduced-motion:reduce){#feed div{animation:none}}
@@ -239,6 +240,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <div class="lvpick" id="lvpick"><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button></div>
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
+    <button class="go2" id="tshop1">Trail shop</button>
     <button class="go2 newg" id="newGame">New game in this slot</button>
     <form class="redeem" id="redeem" autocomplete="off"><input id="code" maxlength="20" placeholder="Got a code? Type it here" aria-label="Redeem code" autocapitalize="characters" autocorrect="off" spellcheck="false"><button id="codeGo">Redeem</button></form>
     <div class="codemsg" id="codemsg" hidden></div>
@@ -248,7 +250,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 13:05 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:12 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -297,6 +299,22 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <div id="skins"></div>
     <button class="go" id="shopPlay">Play level 1</button>
     <button class="go2" id="shopBack">Back to menu</button>
+  </div>
+</div>
+
+<div class="ov" id="tshop" hidden>
+  <div class="card wide">
+    <h2>Trail shop</h2>
+    <div class="meta"><span><span class="coin"></span><b id="tsCoins">0</b> coins</span></div>
+    <p style="font-size:14px">Trails go on top of whatever skin you wear, and each one adds its own ability to your skin's perk. Win them from trail crates: pricier crates have better odds. A repeat gives you back half of what the crate cost.</p>
+    <h3>Trail crates</h3>
+    <div id="tchests"></div>
+    <h3>Your trails <span id="tcolN"></span></h3>
+    <div class="skfind"><input id="tq" type="search" placeholder="Search trails..." aria-label="Search trails" autocomplete="off"><select id="tshow" aria-label="Show"></select></div>
+    <p class="sknone" id="tnone" hidden>No trails match. Try another search or filter.</p>
+    <div id="trails"></div>
+    <button class="go" id="tshopPlay">Play level 1</button>
+    <button class="go2" id="tshopBack">Back to menu</button>
   </div>
 </div>
 
@@ -427,6 +445,45 @@ const CHESTS = [
 const SKIN = Object.fromEntries(SKINS.map(s => [s.id, s]));
 const TRAILSTYLE = { snowman: 'dots', reindeer: 'solid', elf: 'sparkle', party: 'rainbow', cupid: 'dots', clover: 'sparkle', bunny: 'dots', sparkler: 'flame', vampire: 'dash', witch: 'sparkle', turkey: 'solid', panda: 'dots', pumpkin: 'solid', astro: 'dash', pirate: 'dash', dragon: 'flame', alien: 'dots', unicorn: 'rainbow', frog: 'dots', bee: 'dash', classic: 'solid', kitty: 'dots', robo: 'dash', ninja: 'solid', ghost: 'dash', royal: 'sparkle', comet: 'rainbow' };
 
+/* ---------- trails: a look plus an ability, stacked on top of the skin ---------- */
+const LOOKS = { solid: 'Plain', dots: 'Dots', dash: 'Dashes', sparkle: 'Sparkle', rainbow: 'Rainbow', flame: 'Flame', bubbles: 'Bubbles', mint: 'Mint', ice: 'Ice', lightning: 'Lightning', neon: 'Neon', stars: 'Stars', toxic: 'Toxic', galaxy: 'Galaxy', gold: 'Gold',
+  fireworks: 'Fireworks', hearts: 'Hearts', clover: 'Clovers', petals: 'Petals', stripes: 'Stars and stripes', spooky: 'Spooky', leaves: 'Leaves', candy: 'Candy cane', snow: 'Snowfall' };
+const TRAILS = [
+  { id: 'none', name: "Skin's own trail", r: 'starter', look: null },
+  { id: 'bubbles', name: 'Bubble Pop', r: 'common', look: 'bubbles', turnM: 1.1 },
+  { id: 'mint', name: 'Mint Breeze', r: 'common', look: 'mint', coinM: 1.1 },
+  { id: 'zip', name: 'Zip Line', r: 'common', look: 'dash', spd: 1.03 },
+  { id: 'frost', name: 'Frost Bite', r: 'rare', look: 'ice', shield0: 3 },
+  { id: 'bolt', name: 'Lightning', r: 'rare', look: 'lightning', spd: 1.06 },
+  { id: 'neon', name: 'Neon Glow', r: 'rare', look: 'neon', turnM: 1.2 },
+  { id: 'starlight', name: 'Starlight', r: 'rare', look: 'stars', durM: 1.3 },
+  { id: 'toxic', name: 'Toxic Slime', r: 'epic', look: 'toxic', spd: 1.05, shield0: 2 },
+  { id: 'galaxy', name: 'Galaxy Dust', r: 'epic', look: 'galaxy', coinM: 1.3 },
+  { id: 'inferno', name: 'Inferno', r: 'epic', look: 'flame', spd: 1.08 },
+  { id: 'rainbow', name: 'Rainbow Road', r: 'legendary', look: 'rainbow', spd: 1.08, coinM: 1.25 },
+  { id: 'goldrush', name: 'Gold Rush', r: 'legendary', look: 'gold', coinM: 1.5, durM: 1.2 },
+  { id: 'tfire', name: 'Fireworks', r: 'holiday', hol: 'newyear', look: 'fireworks', spd: 1.1, coinM: 1.2 },
+  { id: 'tlove', name: 'Love Trail', r: 'holiday', hol: 'valentine', look: 'hearts', shield0: 4, turnM: 1.2 },
+  { id: 'tclover', name: 'Lucky Clovers', r: 'holiday', hol: 'stpat', look: 'clover', coinM: 1.5 },
+  { id: 'tpetal', name: 'Spring Petals', r: 'holiday', hol: 'easter', look: 'petals', durM: 1.5, spd: 1.05 },
+  { id: 'tusa', name: 'Stars and Stripes', r: 'holiday', hol: 'july4', look: 'stripes', spd: 1.12 },
+  { id: 'tspook', name: 'Spooky Trail', r: 'holiday', hol: 'halloween', look: 'spooky', shield0: 4, spd: 1.06 },
+  { id: 'tleaf', name: 'Autumn Leaves', r: 'holiday', hol: 'thanks', look: 'leaves', coinM: 1.3, durM: 1.3 },
+  { id: 'tcandy', name: 'Candy Cane', r: 'holiday', hol: 'christmas', look: 'candy', spd: 1.1, shield0: 3 },
+  { id: 'tsnow', name: 'Snowfall', r: 'holiday', hol: 'christmas', look: 'snow', turnM: 1.3, coinM: 1.2 },
+  { id: 'friend', name: 'Friend Trail', r: 'friend', look: null },
+];
+const TRAIL = Object.fromEntries(TRAILS.map(t => [t.id, t]));
+const TCRATES = [
+  { id: 'twood', name: 'Wooden trail crate', price: 60, body: '#8a5a2b', trim: '#d9a066', odds: { common: 70, rare: 24, epic: 5, legendary: 1 } },
+  { id: 'tsilver', name: 'Silver trail crate', price: 150, body: '#6d8299', trim: '#bff3ff', odds: { common: 35, rare: 45, epic: 16, legendary: 4 } },
+  { id: 'tgold', name: 'Gold trail crate', price: 280, body: '#c98f00', trim: '#ffe36b', odds: { rare: 45, epic: 40, legendary: 15 } },
+  { id: 'tcosmic', name: 'Cosmic trail crate', price: 480, body: '#3b1f9e', trim: '#7cf7ff', odds: { epic: 60, legendary: 40 } },
+];
+function shopTCrates() {
+  const h = activeHoliday(); if (!h || !TRAILS.some(t => t.hol === h.id)) return TCRATES;
+  return [{ id: 'thol', hol: h.id, name: h.name + ' trail crate', price: 600, body: h.body, trim: h.trim, odds: { holiday: 100 } }, ...TCRATES];
+}
 const POWERS = [
   { id: 'turbo', name: 'Turbo', dur: 5, col: '#ff8c42' },
   { id: 'shield', name: 'Shield', dur: 7, col: '#4cc9f0' },
@@ -487,6 +544,11 @@ function normStore(o) {
   o.fspd = Math.max(100, o.fspd | 0) || 100;
   o.fsh = Math.max(1, o.fsh | 0) || 3; // Friend shield is spawn only
   if (!o.slv || typeof o.slv !== 'object') o.slv = {};
+  if (!Array.isArray(o.trails)) o.trails = ['none'];
+  if (!o.trails.includes('none')) o.trails.unshift('none');
+  o.trails = o.trails.filter(x => x !== 'friend'); if (fr) o.trails.push('friend'); // the Friend trail comes with the Friend skin
+  if (!o.trails.includes(o.trail)) o.trail = 'none';
+  if (!o.ftr || typeof o.ftr !== 'object') o.ftr = { spd: 100, sh: 2, look: 'rainbow' };
   if (!o.lbar || typeof o.lbar !== 'object') o.lbar = {}; // level bar: land % banked from knockouts, per level
   return o;
 }
@@ -554,6 +616,34 @@ function perkText(id, lv) {
   return s2[0].toUpperCase() + s2.slice(1);
 }
 if (!SKIN[store.skin]) store.skin = 'classic';
+// trail ability: friend trail uses its own sliders (limits follow the Friend skin's level)
+function trailStats(id) {
+  id = id || store.trail;
+  if (id === 'friend') { const lv = slvOf('friend'); return { spd: Math.min(friendMax(lv), Math.max(100, store.ftr.spd | 0)) / 100, shield0: Math.min(friendShMax(lv), Math.max(0, store.ftr.sh | 0)) }; }
+  const t = TRAIL[id] || {}, o = {};
+  for (const a of ['spd', 'turnM', 'durM', 'coinM', 'shield0']) if (t[a]) o[a] = t[a];
+  return o;
+}
+const trailSpd = () => trailStats().spd || 1;
+function applyTrail(p, skipSpd) {
+  const t = trailStats();
+  if (t.spd && !skipSpd) p.spd *= t.spd;
+  for (const a of ['turnM', 'durM', 'coinM']) if (t[a]) p[a] *= t[a];
+  if (t.shield0) p.shield0 = (p.shield0 || 0) + t.shield0;
+  p.tlook = lookOf(store.trail);
+}
+const lookOf = id => id === 'friend' ? (LOOKS[store.ftr.look] ? store.ftr.look : 'rainbow') : (TRAIL[id] && TRAIL[id].look) || null;
+function trailPerk(id) {
+  if (id === 'none') return 'Uses your skin\'s own trail. No extra ability.';
+  if (id === 'friend') { const lv = slvOf('friend'); return 'Friend powers: speed up to ' + friendMax(lv) + '%, spawn shield up to ' + friendShMax(lv) + 's, any look you like'; }
+  const o = trailStats(id), t = [];
+  if (o.spd) t.push('+' + Math.round((o.spd - 1) * 100) + '% speed');
+  if (o.turnM) t.push('+' + Math.round((o.turnM - 1) * 100) + '% turning');
+  if (o.durM) t.push('power-ups ' + o.durM + 'x as long');
+  if (o.coinM) t.push(o.coinM + 'x coins');
+  if (o.shield0) t.push('+' + o.shield0 + 's spawn shield');
+  const s2 = t.join(', '); return s2[0].toUpperCase() + s2.slice(1);
+}
 const save = () => { try { store.used = 1; localStorage.setItem(slotKey(slot), JSON.stringify(store)); localStorage.setItem('tessera.slot', slot); } catch (e) {} };
 let run = { coins: 0, mile: 0, minutes: 0 };
 
@@ -933,7 +1023,7 @@ function think(p) {
 
 /* ---------- game flow ---------- */
 let startT = 0, camX = MC, camY = MC, camFollow = null, backTo = 'menu';
-const OVS = ['menu', 'over', 'clear', 'shop', 'paused', 'reveal'];
+const OVS = ['menu', 'over', 'clear', 'shop', 'tshop', 'paused', 'reveal'];
 function show(id) { for (const o of OVS) $(o).hidden = o !== id; $('hud').style.display = (id === null || id === 'paused') ? 'block' : 'none'; $('fs2').hidden = $('qrbtn').hidden = $('setbtn').hidden = id === null || id === 'paused'; }
 
 function randomSkin() { const pool = SKINS.filter(s => !SPECIAL.includes(s.r)); return Math.random() < .5 ? 'classic' : pool[Math.floor(Math.random() * pool.length)].id; }
@@ -952,7 +1042,7 @@ function refreshMenu() {
   playLvl = Math.min(Math.max(1, playLvl | 0), store.level);
   const l = playLvl;
   $('mLvl').textContent = store.level; $('mCoins').textContent = store.coins;
-  for (const b of ['play', 'shopPlay']) $(b).textContent = 'Play level ' + l;
+  for (const b of ['play', 'shopPlay', 'tshopPlay']) $(b).textContent = 'Play level ' + l;
   $('again').textContent = 'Try level ' + l + ' again';
   $('lvTxt').textContent = l < store.level ? 'Level ' + l + ' (beaten)' : 'Level ' + l + (store.level > 1 ? ' (newest)' : '');
   $('lvDown').disabled = l <= 1; $('lvUp').disabled = l >= store.level;
@@ -975,6 +1065,8 @@ function startGame() {
   if (store.skin === 'dev') { const m = devMax(slvOf('dev')), d = store.dev;
     human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.shield0 = Math.min(m.sh, Math.max(0, +d.sh || 0)); human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; human.devSh = d.loop ? human.shield0 : 0;
     setTimeout(() => feed('Dev powers: ' + Math.round(human.spd * 100) + '% speed, ' + human.shield0 + 's shield (' + (d.loop ? 'every loop' : 'spawn only') + '), ' + Math.round(human.inv * 100) + '% invisible'), 300); }
+  applyTrail(human, false);
+  if (store.trail !== 'none') setTimeout(() => feed('Trail: ' + TRAIL[store.trail].name + ' (' + trailPerk(store.trail).replace(/^Friend powers: .*/, Math.round(trailSpd() * 100) + '% speed, ' + (trailStats().shield0 || 0) + 's shield') + ')'), 600);
   const hh = hueOf(human.col), far = c => { const d = Math.abs(hueOf(c) - hh); return Math.min(d, 360 - d) > 22; };
   const rest = COLORS.filter(c => c !== human.col && far(c)).concat(COLORS.filter(c => c !== human.col && !far(c)));
   const names = NAMES.filter(n => n !== name).sort(() => Math.random() - .5);
@@ -1050,8 +1142,8 @@ $('pup').addEventListener('click', e => {
   store.coins -= c; store.slv[id] = slvOf(id) + 1; save();
   if (human && human.alive) { // new stats take effect now
     const keep = { spd: human.spd, inv: human.inv, devSh: human.devSh };
-    Object.assign(human, skinStats(id, slvOf(id)));
-    if (id === 'dev' || id === 'friend') Object.assign(human, keep);
+    Object.assign(human, { spd: 1, turnM: 1, durM: 1, coinM: 1 }, skinStats(id, slvOf(id)));
+    if (id === 'dev' || id === 'friend') { Object.assign(human, keep); applyTrail(human, true); } else applyTrail(human); // trail ability stays on
   }
   $('coinN').textContent = store.coins; paintPauseUp(); paintDev(); paintFriend(); refreshMenu();
 });
@@ -1082,9 +1174,17 @@ function drawChest(g, w, h, c, open) {
   g.fillStyle = '#16132e'; g.fillRect(w/2 - w*.04, by + h*.04, w*.08, h*.1);
   if (open) { const gr = g.createRadialGradient(w/2, by, 0, w/2, by, w*.45); gr.addColorStop(0, 'rgba(255,240,170,.95)'); gr.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
 }
-function drawSkinPreview(c, sk) {
+function drawSkinPreview(c, sk, look) {
   const g = c.getContext('2d'), W = c.width, col = store.col || PICK[3];
-  const fake = { col, dark: mix(col, '#000000', .45), light: mix(col, '#ffffff', .45), a: -.5, skin: sk, fx: {} };
+  const fake = { col, dark: mix(col, '#000000', .45), light: mix(col, '#ffffff', .45), a: -.5, skin: sk, fx: {}, tlook: look };
+  if (look !== undefined) { // trail preview: a long wavy trail so the look shows
+    const k = W / 192, pts = [];
+    for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push([(14 + t * 120) * k, (150 - t * 70 + Math.sin(t * 9) * 22 * (1 - t)) * k]); }
+    g.clearRect(0, 0, W, W); g.fillStyle = EMPTY_HEX; g.beginPath(); g.arc(W/2, W/2, W*.48, 0, 7); g.fill();
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    strokeTrail(g, pts, fake, 20 * k, 0.3);
+    fake.a = -.6; drawHead(g, 140 * k, 76 * k, 46 * k, fake, null); return;
+  }
   g.clearRect(0, 0, W, W);
   g.fillStyle = EMPTY_HEX; g.beginPath(); g.arc(W/2, W/2, W*.48, 0, 7); g.fill();
   g.lineCap = 'round'; g.lineJoin = 'round';
@@ -1152,12 +1252,12 @@ function rollChest(c) {
   const pick = pool[Math.floor(Math.random() * pool.length)];
   return { skin: pick, dup: store.skins.includes(pick.id) };
 }
-let revealT = null, revealSkin = null;
+let revealT = null, revealSkin = null, revealKind = 'skin';
 function openChest(id, free) {
   const c = (free ? [...shopChests(), ...CHESTS] : shopChests()).find(x => x.id === id);
   if (!c || (!free && store.coins < c.price)) return;
   if (!free) store.coins -= c.price;
-  revealFromMenu = !!free;
+  revealFromMenu = !!free; revealKind = 'skin';
   $('rvBack').textContent = free ? 'Back to menu' : 'Back to shop';
   const res = rollChest(c);
   const rr2 = RAR[res.skin.r];
@@ -1184,9 +1284,74 @@ function finishReveal() {
   $('rvSkin').className = 'pop';
 }
 $('rvStage').addEventListener('click', finishReveal);
-$('rvEquip').addEventListener('click', () => { store.skin = revealSkin; save(); renderShop(); refreshMenu(); show('shop'); });
+$('rvEquip').addEventListener('click', () => { if (revealKind === 'trail') { store.trail = revealSkin; save(); renderTShop(); refreshMenu(); show('tshop'); return; } store.skin = revealSkin; save(); renderShop(); refreshMenu(); show('shop'); });
 let revealFromMenu = false;
-$('rvBack').addEventListener('click', () => { renderShop(); refreshMenu(); show(revealFromMenu ? 'menu' : 'shop'); });
+/* ---------- trail shop ---------- */
+function renderTShop() {
+  $('tsCoins').textContent = store.coins;
+  const TC = shopTCrates();
+  $('tchests').innerHTML = TC.map(c => `<div class="ch ${c.hol ? 'holc' : ''}"><canvas width="240" height="200" data-ch="${c.id}"></canvas><b>${c.name}</b><ul class="odds">${
+    c.hol ? `<li><span style="color:${RAR.holiday.col}">${HOL[c.hol].name} trails</span><span>100%</span></li><li><span>Leaves in</span><span>${holidayDaysLeft(HOL[c.hol])} days</span></li>`
+    : Object.entries(c.odds).map(([r2, v]) => `<li><span style="color:${RAR[r2].col}">${RAR[r2].name}</span><span>${v}%</span></li>`).join('')
+  }</ul><button data-topen="${c.id}" ${store.coins < c.price ? 'disabled' : ''}>${c.price} coins</button></div>`).join('');
+  for (const cv2 of $('tchests').querySelectorAll('canvas')) drawChest(cv2.getContext('2d'), 240, 200, TC.find(c => c.id === cv2.dataset.ch), false);
+  const ALL = TRAILS.filter(t => t.r !== 'friend' || store.trails.includes('friend'));
+  $('tcolN').textContent = ALL.filter(t => store.trails.includes(t.id)).length + ' of ' + ALL.length;
+  const sh = $('tshow'), prev = sh.value || 'all', rars = [...new Set(ALL.map(t => t.r))].sort((a, b) => RANK[a] - RANK[b]);
+  sh.innerHTML = `<option value="all">Show: All trails</option><option value="own">Show: Owned</option><option value="notown">Show: Not owned yet</option><optgroup label="Rarity">${rars.map(r2 => `<option value="r:${r2}">${RAR[r2].name}</option>`).join('')}</optgroup>`;
+  sh.value = [...sh.options].some(o => o.value === prev) ? prev : 'all';
+  const q = $('tq').value.trim().toLowerCase(), f = sh.value;
+  const LIST = ALL.filter(t => {
+    if (q && !(t.name.toLowerCase().includes(q) || RAR[t.r].name.toLowerCase().includes(q) || (t.look && LOOKS[t.look].toLowerCase().includes(q)))) return false;
+    if (f === 'own') return store.trails.includes(t.id);
+    if (f === 'notown') return !store.trails.includes(t.id);
+    if (f.startsWith('r:')) return t.r === f.slice(2);
+    return true;
+  });
+  $('tnone').hidden = LIST.length > 0;
+  const ah = activeHoliday();
+  $('trails').innerHTML = LIST.map(t => {
+    const have = store.trails.includes(t.id), on = store.trail === t.id;
+    const where = t.hol ? (ah && ah.id === t.hol ? 'In the ' + HOL[t.hol].name + ' crate' : 'Returns for ' + HOL[t.hol].name) : 'Find in a crate';
+    let btn = on ? '<button class="eq" disabled>Equipped</button>' : have ? `<button data-teq="${t.id}">Equip</button>` : `<button disabled>${where}</button>`;
+    if (t.id === 'friend' && have) { const lv = slvOf('friend'), F = store.ftr;
+      btn += `<div class="frt"><select data-fl aria-label="Friend trail look">${Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('')}</select>`
+        + `<div class="sens"><label>Speed <b id="ftSpdV">${Math.min(friendMax(lv), F.spd)}%</b></label><input type="range" data-ft="spd" min="100" max="${friendMax(lv)}" step="5" value="${Math.min(friendMax(lv), F.spd)}"></div>`
+        + `<div class="sens"><label>Spawn shield <b id="ftShV">${Math.min(friendShMax(lv), F.sh)}s</b></label><input type="range" data-ft="sh" min="0" max="${friendShMax(lv)}" step="1" value="${Math.min(friendShMax(lv), F.sh)}"></div></div>`; }
+    return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-tpv="${t.id}"></canvas><span class="tag" style="background:${RAR[t.r].col}">${RAR[t.r].name}</span><span class="th">${t.hol ? HOL[t.hol].name + ' · ' : ''}${lookOf(t.id) ? LOOKS[lookOf(t.id)] + ' look' : 'Matches your skin'}</span><b>${t.name}</b><small>${trailPerk(t.id)}</small>${btn}</div>`;
+  }).join('');
+  for (const c of $('trails').querySelectorAll('canvas')) drawSkinPreview(c, store.skin, lookOf(c.dataset.tpv));
+}
+$('tq').addEventListener('input', renderTShop);
+$('tshow').addEventListener('change', renderTShop);
+$('tchests').addEventListener('click', e => { const b = e.target.closest('button[data-topen]'); if (b) openTrailCrate(b.dataset.topen); });
+$('trails').addEventListener('click', e => { const b = e.target.closest('button[data-teq]'); if (b) { store.trail = b.dataset.teq; save(); renderTShop(); } });
+$('trails').addEventListener('change', e => { if (e.target.dataset.fl !== undefined) { store.ftr.look = e.target.value; save(); renderTShop(); } });
+$('trails').addEventListener('input', e => { const k = e.target.dataset.ft; if (!k) return;
+  store.ftr[k] = +e.target.value; save();
+  if (k === 'spd') $('ftSpdV').textContent = store.ftr.spd + '%'; else $('ftShV').textContent = store.ftr.sh + 's'; });
+function openTrailCrate(id) {
+  const c = shopTCrates().find(x => x.id === id);
+  if (!c || store.coins < c.price) return;
+  store.coins -= c.price; revealFromMenu = false; revealKind = 'trail';
+  let roll = Math.random() * 100, rar = 'common';
+  for (const [r2, v] of Object.entries(c.odds)) { rar = r2; if ((roll -= v) < 0) break; }
+  const pool = TRAILS.filter(t => t.r === rar && (rar !== 'holiday' || t.hol === c.hol)), pick = pool[Math.floor(Math.random() * pool.length)];
+  const dup = store.trails.includes(pick.id), back = Math.ceil(c.price / 2);
+  if (!dup) store.trails.push(pick.id); else store.coins += back;
+  save(); revealSkin = pick.id;
+  $('rvBack').textContent = 'Back to trail shop';
+  $('rvStage').hidden = false; $('rvDone').hidden = true;
+  const ch = $('rvChest'); drawChest(ch.getContext('2d'), 240, 200, c, false); ch.className = 'shake';
+  $('rvTag').textContent = pick.hol ? HOL[pick.hol].name : RAR[pick.r].name; $('rvTag').style.background = RAR[pick.r].col;
+  $('rvName').textContent = pick.name;
+  $('rvText').textContent = dup ? 'You already have ' + pick.name + ', so you get ' + back + ' coins back (half the crate price).' : 'New trail! ' + trailPerk(pick.id) + '.';
+  $('rvEquip').hidden = store.trail === pick.id;
+  drawSkinPreview($('rvSkin'), store.skin, pick.look);
+  show('reveal');
+  clearTimeout(revealT); revealT = setTimeout(finishReveal, 1400);
+}
+$('rvBack').addEventListener('click', () => { if (revealKind === 'trail') { renderTShop(); refreshMenu(); show('tshop'); return; } renderShop(); refreshMenu(); show(revealFromMenu ? 'menu' : 'shop'); });
 
 /* ---------- one-time redeem codes (each works once per device, across all save slots) ---------- */
 // codes are stored as hashes so they can't be read straight out of the page
@@ -1235,9 +1400,9 @@ $('redeem').addEventListener('submit', e => {
   const h = codeHash(raw), prize = CODES[h];
   if (h === 'xn4sdo') {
     let first = false; try { first = localStorage.getItem('tessera.friend') !== '1'; localStorage.setItem('tessera.friend', '1'); } catch (e2) {}
-    for (const n of [1, 2, 3]) { const o = n === slot ? store : readSlot(n); if (o && Array.isArray(o.skins) && !o.skins.includes('friend')) { o.skins.push('friend'); if (n !== slot) try { localStorage.setItem(slotKey(n), JSON.stringify(o)); } catch (e2) {} } }
+    for (const n of [1, 2, 3]) { const o = n === slot ? store : readSlot(n); if (o && Array.isArray(o.skins) && !o.skins.includes('friend')) { o.skins.push('friend'); if (Array.isArray(o.trails) && !o.trails.includes('friend')) o.trails.push('friend'); if (n !== slot) try { localStorage.setItem(slotKey(n), JSON.stringify(o)); } catch (e2) {} } }
     store.skin = 'friend'; save(); $('code').value = ''; refreshMenu(); paintOwner();
-    codeMsg(first ? 'Friend skin unlocked and equipped! Set its speed with the pink arrow next to its upgrade button in the skin shop.' : 'The Friend skin is already unlocked here.', first);
+    codeMsg(first ? 'Friend skin unlocked and equipped! Set its speed with the pink arrow next to its upgrade button in the skin shop. You also get the Friend trail in the trail shop.' : 'The Friend skin is already unlocked here.', first);
     return;
   }
   if (h === OWNER.h) { try { localStorage.setItem('tessera.owner', raw); } catch (e2) {} $('code').value = ''; paintOwner(); codeMsg('Owner code accepted. Your code list now shows on this device only.', true); return; }
@@ -1356,14 +1521,14 @@ function friendInput(e) {
   if (k === 'sh') store.fsh = +e.target.value; else store.fspd = +e.target.value;
   save(); paintFriend();
   if (human && human.alive && store.skin === 'friend') {
-    human.spd = store.fspd / 100;
+    human.spd = store.fspd / 100 * trailSpd();
     human.shield0 = store.fsh; human.devSh = 0;
     if (k === 'sh') human.fx.shield = store.fsh; // changing the length gives the shield right away
   }
 }
 function devInput(e) {
   const k = e.target.dataset.k; store.dev[k] = k === 'loop' ? e.target.checked : +e.target.value; save(); paintDev();
-  if (human && human.alive && store.skin === 'dev') { const d = store.dev; human.spd = d.spd / 100; human.inv = d.inv / 100; human.shield0 = d.sh; human.devSh = d.loop ? d.sh : 0; if (k === 'sh') human.fx.shield = d.sh; }
+  if (human && human.alive && store.skin === 'dev') { const d = store.dev; human.spd = d.spd / 100 * trailSpd(); human.inv = d.inv / 100; human.shield0 = d.sh; human.devSh = d.loop ? d.sh : 0; if (k === 'sh') human.fx.shield = d.sh; }
 }
 for (const id of ['dSpd2', 'dSh2', 'dInv2']) $(id).addEventListener('input', devInput);
 $('dLoop2').addEventListener('change', devInput);
@@ -1437,7 +1602,9 @@ function paintLogo() {
   $('logo').innerHTML = 'Tucker_IO'.split('').map((ch, i) => `<i style="color:${cols[i % cols.length]}">${ch}</i>`).join('');
 }
 paintLogo();
-for (const id of ['play', 'again', 'next', 'shopPlay']) $(id).addEventListener('click', startGame);
+for (const id of ['play', 'again', 'next', 'shopPlay', 'tshopPlay']) $(id).addEventListener('click', startGame);
+$('tshop1').addEventListener('click', () => { renderTShop(); show('tshop'); });
+$('tshopBack').addEventListener('click', () => { refreshMenu(); show('menu'); });
 $('shop1').addEventListener('click', () => openShop('menu'));
 $('shop2').addEventListener('click', () => openShop('over'));
 $('shop3').addEventListener('click', () => openShop('clear'));
@@ -1797,8 +1964,57 @@ function drawHead(g, hx, hy, S, p, label) {
   }
 }
 
+// extra trail looks from the trail shop: each draws over a dark under-stroke
+function resample(pts, d) {
+  const o = [pts[0]];
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i-1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0), n = Math.min(400, Math.floor(L / d));
+    for (let k = 1; k <= n; k++) o.push([x0 + (x1 - x0) * k / (n + 1), y0 + (y1 - y0) * k / (n + 1)]); o.push(pts[i]); }
+  return o;
+}
+function segs(g, pts, w, colOf) { g.lineWidth = w; for (let i = 1; i < pts.length; i++) { g.strokeStyle = colOf(i); g.beginPath(); g.moveTo(pts[i-1][0], pts[i-1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke(); } }
+function every(pts, n, fn) { for (let i = 1; i < pts.length; i += n) { const a = Math.atan2(pts[i][1] - pts[i-1][1], pts[i][0] - pts[i-1][0]); fn(pts[i][0], pts[i][1], i, a); } }
+function heart(g, x, y, s) { g.beginPath(); g.moveTo(x, y + s * .35); g.bezierCurveTo(x - s * .9, y - s * .3, x - s * .3, y - s * .9, x, y - s * .3); g.bezierCurveTo(x + s * .3, y - s * .9, x + s * .9, y - s * .3, x, y + s * .35); g.fill(); }
+function star(g, x, y, s, rot) { g.beginPath(); for (let k = 0; k < 10; k++) { const rr2 = k % 2 ? s * .42 : s, a = rot + k * Math.PI / 5; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } g.fill(); }
+const TLOOK = {
+  bubbles(g, pts, p, w, ph, path) { path(); g.strokeStyle = p.light; g.lineWidth = w * .45; g.stroke(); g.lineWidth = Math.max(1, w * .12); g.strokeStyle = '#e8fbff'; g.fillStyle = 'rgba(160,230,255,.35)';
+    every(pts, 2, (x, y, i) => { const s = w * (.32 + .14 * Math.sin(i * 1.7 + ph * 6)); g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.stroke(); }); },
+  mint(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#6ff2c2'; g.lineWidth = w; g.stroke(); path(); g.strokeStyle = '#e9fff7'; g.lineWidth = w * .3; g.stroke(); },
+  ice(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#9fdcff'; g.lineWidth = w; g.stroke(); path(); g.strokeStyle = '#ffffff'; g.lineWidth = w * .3; g.stroke();
+    g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, w * .1); every(pts, 4, (x, y, i) => { const s = w * .55; g.beginPath(); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + i; g.moveTo(x - Math.cos(a) * s, y - Math.sin(a) * s); g.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } g.stroke(); }); },
+  lightning(g, pts, p, w, ph) { const z = []; for (let i = 0; i < pts.length; i++) { const j = Math.max(1, i), a = Math.atan2(pts[j][1] - pts[j-1][1], pts[j][0] - pts[j-1][0]), o = (i % 2 ? 1 : -1) * w * .45 * (0.6 + .4 * Math.sin(ph * 30 + i)); z.push([pts[i][0] - Math.sin(a) * o, pts[i][1] + Math.cos(a) * o]); }
+    const zp = () => { g.beginPath(); g.moveTo(z[0][0], z[0][1]); for (let i = 1; i < z.length; i++) g.lineTo(z[i][0], z[i][1]); };
+    zp(); g.strokeStyle = 'rgba(122,92,255,.7)'; g.lineWidth = w * .9; g.stroke(); zp(); g.strokeStyle = '#fff36b'; g.lineWidth = w * .38; g.stroke(); },
+  neon(g, pts, p, w, ph, path) { path(); g.globalAlpha *= .35; g.strokeStyle = p.col; g.lineWidth = w * 1.9; g.stroke(); g.globalAlpha /= .35; path(); g.strokeStyle = p.light; g.lineWidth = w * .75; g.stroke(); path(); g.strokeStyle = '#ffffff'; g.lineWidth = w * .25; g.stroke(); },
+  stars(g, pts, p, w, ph, path) { path(); g.strokeStyle = p.light; g.lineWidth = w * .5; g.stroke(); g.fillStyle = '#ffe66b'; every(pts, 3, (x, y, i) => star(g, x, y, w * (.5 + .15 * Math.sin(ph * 7 + i)), ph * 2 + i)); },
+  toxic(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#64e01f'; g.lineWidth = w; g.stroke(); g.fillStyle = '#b8ff5c'; every(pts, 2, (x, y, i) => { g.beginPath(); g.arc(x + Math.sin(i * 2.1) * w * .25, y + Math.cos(i * 1.3) * w * .25, w * (.12 + .12 * Math.abs(Math.sin(i + ph * 5))), 0, 7); g.fill(); }); },
+  galaxy(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#2d1466'; g.lineWidth = w; g.stroke(); path(); g.strokeStyle = 'rgba(199,125,255,.6)'; g.lineWidth = w * .45; g.stroke();
+    g.fillStyle = '#ffffff'; every(pts, 1, (x, y, i) => { if (i % 3) return; const s = w * (.06 + .1 * Math.abs(Math.sin(i * 7.3 + ph * 4))); g.fillRect(x + Math.sin(i * 5.1) * w * .3 - s / 2, y + Math.cos(i * 3.7) * w * .3 - s / 2, s, s); }); },
+  gold(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#d99a00'; g.lineWidth = w; g.stroke(); path(); g.strokeStyle = '#fff1a8'; g.lineWidth = w * .35; g.stroke(); g.fillStyle = '#ffffff';
+    every(pts, 4, (x, y, i) => star(g, x, y, w * .35 * (.5 + .5 * Math.abs(Math.sin(ph * 6 + i))), 0)); },
+  fireworks(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#1d3557'; g.lineWidth = w; g.stroke(); g.lineWidth = Math.max(1, w * .12);
+    every(pts, 5, (x, y, i) => { g.strokeStyle = `hsl(${i * 47 % 360} 95% 65%)`; const s = w * (.4 + .3 * Math.abs(Math.sin(ph * 5 + i))); g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.moveTo(x + Math.cos(a) * s * .3, y + Math.sin(a) * s * .3); g.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } g.stroke(); }); },
+  hearts(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#ff8fab'; g.lineWidth = w * .6; g.stroke(); every(pts, 3, (x, y, i) => { g.fillStyle = i % 2 ? '#ff1f5a' : '#ffccd5'; heart(g, x, y, w * .6); }); },
+  clover(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#2b9348'; g.lineWidth = w * .7; g.stroke(); g.fillStyle = '#80ed99';
+    every(pts, 4, (x, y, i, a) => { for (let k = 0; k < 3; k++) { const b = a + k * 2.1 + ph; g.beginPath(); g.arc(x + Math.cos(b) * w * .28, y + Math.sin(b) * w * .28, w * .24, 0, 7); g.fill(); } }); },
+  petals(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#b5e48c'; g.lineWidth = w * .55; g.stroke(); const C = ['#ffafcc', '#cdb4db', '#fff3b0', '#a2d2ff'];
+    every(pts, 2, (x, y, i, a) => { g.fillStyle = C[i % 4]; g.beginPath(); g.ellipse(x, y, w * .38, w * .2, a + i, 0, 7); g.fill(); }); },
+  stripes(g, pts, p, w, ph) { const C = ['#ef4444', '#ffffff', '#1d4ed8']; segs(g, pts, w, i => C[Math.floor(i / 3) % 3]); g.fillStyle = '#ffffff'; every(pts, 9, (x, y, i) => star(g, x, y, w * .3, 0)); },
+  spooky(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#3c096c'; g.lineWidth = w; g.stroke(); g.fillStyle = '#ff8c42';
+    every(pts, 4, (x, y, i) => { const s = w * .35; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.fillStyle = '#1a0533'; g.fillRect(x - s * .5, y - s * .3, s * .3, s * .3); g.fillRect(x + s * .2, y - s * .3, s * .3, s * .3); g.fillStyle = '#ff8c42'; }); },
+  leaves(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#7f4f24'; g.lineWidth = w * .45; g.stroke(); const C = ['#e76f51', '#f4a261', '#e9c46a', '#bc4749'];
+    every(pts, 2, (x, y, i, a) => { g.fillStyle = C[i % 4]; g.beginPath(); g.ellipse(x + Math.sin(i) * w * .2, y + Math.cos(i) * w * .2, w * .42, w * .2, a + i * .9, 0, 7); g.fill(); }); },
+  candy(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#ffffff'; g.lineWidth = w; g.stroke(); g.setLineDash([w * .8, w * .8]); g.lineDashOffset = -ph * 20; path(); g.strokeStyle = '#e63946'; g.lineWidth = w; g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; },
+  snow(g, pts, p, w, ph, path) { path(); g.strokeStyle = '#a8dadc'; g.lineWidth = w * .8; g.stroke(); g.fillStyle = '#ffffff';
+    every(pts, 1, (x, y, i) => { if (i % 2) return; g.beginPath(); g.arc(x + Math.sin(i * 3.3 + ph * 3) * w * .35, y + Math.cos(i * 2.1 + ph * 3) * w * .35, w * (.08 + .1 * Math.abs(Math.sin(i * 1.9))), 0, 7); g.fill(); }); },
+};
 function strokeTrail(g, pts, p, w, phase) {
-  const style = TRAILSTYLE[p.skin] || 'solid';
+  const style = p.tlook || TRAILSTYLE[p.skin] || 'solid';
+  if (pts.length > 1 && TLOOK[style]) {
+    pts = resample(pts, w * .75); // even spacing so decorations show along long straight runs
+    const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); };
+    g.setLineDash([]); path(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = w * 1.35; g.stroke();
+    TLOOK[style](g, pts, p, w, phase, path); g.setLineDash([]); return;
+  }
   const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); };
   path(); g.setLineDash([]); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = w * 1.35; g.stroke();
   if (style === 'rainbow') {
