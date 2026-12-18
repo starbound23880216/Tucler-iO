@@ -252,7 +252,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:52 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 21:54 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -578,8 +578,11 @@ const themeOf = s => s.hol ? 'Holiday' : THEME[s.id] || 'Other';
 const RANK = { starter: 0, common: 1, rare: 2, epic: 3, legendary: 4, holiday: 5, friend: 6, smart: 7, dev: 8 };
 const SPECIAL = ['dev', 'friend', 'smart'];
 // Smart skin/trail copy the ability of any other skin/trail (not Dev, Friend or Smart)
-const smartSkinOk = id => SKIN[id] && !SPECIAL.includes(SKIN[id].r);
-const smartTrailOk = id => typeof TRAIL !== 'undefined' && TRAIL[id] && !['none', 'friend', 'smart'].includes(id); // skins that only come from a code, unlocked per device
+const smartSkinOk = id => SKIN[id] && (id === 'friend' || !SPECIAL.includes(SKIN[id].r)); // Dylan: Smart may copy Friend too
+const smartTrailOk = id => typeof TRAIL !== 'undefined' && TRAIL[id] && !['none', 'smart'].includes(id);
+// which worn skin / trail currently has the Friend powers (the Friend one itself, or Smart copying Friend)
+const frSkin = () => store.skin === 'friend' ? 'friend' : store.skin === 'smart' && store.smartS === 'friend' ? 'smart' : null;
+const frTrail = () => store.trail === 'friend' ? 'friend' : store.trail === 'smart' && store.smartT === 'friend' ? 'smart' : null; // skins that only come from a code, unlocked per device
 const friendMax = lv => 130 + 20 * (lv - 1);
 const friendShMax = lv => 5 * lv; // shield length limit grows 5s per level
 /* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
@@ -600,6 +603,7 @@ function skinStats(id, lv) {
 }
 // stat rows for the upgrade preview: [label, text]
 function statRows(id, lv) {
+  if (id === 'smart' && store.smartS === 'friend') id = 'friend';
   if (id === 'friend') return [['Speed slider max', friendMax(lv) + '%'], ['Shield length max', friendShMax(lv) + 's']];
   if (id === 'dev') { const m = devMax(lv); return [['Speed slider max', m.spd + '%'], ['Shield slider max', m.sh + 's'], ['Invisibility max', m.inv + '%']]; }
   const o = skinStats(id, lv), t = [];
@@ -618,8 +622,8 @@ function upgradePreview(id) {
   return `<table class="pv"><tr><th></th><th>Now</th><th>Lv ${lv + 1}</th></tr>${rows}</table>`;
 }
 function perkText(id, lv) {
-  if (id === 'smart') { const c = smartSkinOk(store.smartS) ? store.smartS : 'unicorn'; return 'Copying ' + SKIN[c].name + ': ' + perkText(c, lv).replace(/^./, m => m.toLowerCase()); }
-  if (id === 'friend') return 'Friend powers: speed up to ' + friendMax(lv) + '%, switchable shield up to ' + friendShMax(lv) + 's on spawn and every loop';
+  if (id === 'smart') { const c = smartSkinOk(store.smartS) ? store.smartS : 'unicorn'; return 'Copying ' + SKIN[c].name + ': ' + perkText(c, lv).replace(/^Friend powers: /, '').replace(/^./, m => m.toLowerCase()); }
+  if (id === 'friend') return 'Friend powers: speed up to ' + friendMax(lv) + '%, spawn shield up to ' + friendShMax(lv) + 's';
   if (id === 'dev') { const m = devMax(lv); return 'Dev sliders: speed up to ' + m.spd + '%, shield up to ' + m.sh + 's, invisibility up to ' + m.inv + '%'; }
   const o = skinStats(id, lv), t = [];
   if (o.spd) t.push(Math.round((o.spd - 1) * 100) + '% faster');
@@ -655,11 +659,11 @@ function applyTrail(p, skipSpd) {
   if (t.shield0) p.shield0 = (p.shield0 || 0) + t.shield0;
   p.tlook = lookOf(store.trail);
 }
-const lookOf = id => id === 'smart' ? TRAIL[smartTrailOk(store.smartT) ? store.smartT : 'rainbow'].look : id === 'friend' ? (LOOKS[store.ftr.look] ? store.ftr.look : 'rainbow') : (TRAIL[id] && TRAIL[id].look) || null;
+const lookOf = id => id === 'smart' ? (store.smartT === 'friend' ? lookOf('friend') : TRAIL[smartTrailOk(store.smartT) ? store.smartT : 'rainbow'].look) : id === 'friend' ? (LOOKS[store.ftr.look] ? store.ftr.look : 'rainbow') : (TRAIL[id] && TRAIL[id].look) || null;
 function trailPerk(id, lv) {
   lv = lv || tlvOf(id);
   if (id === 'none') return 'Uses your skin\'s own trail. No extra ability.';
-  if (id === 'smart') { const c = smartTrailOk(store.smartT) ? store.smartT : 'rainbow'; return 'Copying ' + TRAIL[c].name + ': ' + trailPerk(c, lv).replace(/^./, m => m.toLowerCase()); }
+  if (id === 'smart') { const c = smartTrailOk(store.smartT) ? store.smartT : 'rainbow'; return 'Copying ' + TRAIL[c].name + ': ' + trailPerk(c, lv).replace(/^Friend powers: /, '').replace(/^./, m => m.toLowerCase()); }
   if (id === 'friend') { return 'Friend powers: speed up to ' + friendMax(lv) + '%, spawn shield up to ' + friendShMax(lv) + 's, any look you like'; }
   const o = trailStats(id, lv), t = [];
   if (o.spd) t.push('+' + Math.round((o.spd - 1) * 1000) / 10 + '% speed');
@@ -1081,9 +1085,9 @@ function startGame() {
   resetWorld(); resetPraise();
   const lvl = playLvl;
   human = makePlayer(name, store.col || PICK[3], false, store.skin);
-  if (store.skin === 'friend') {
-    human.spd = Math.min(friendMax(slvOf('friend')), store.fspd) / 100;
-    const sh = Math.min(friendShMax(slvOf('friend')), store.fsh);
+  if (frSkin()) {
+    human.spd = Math.min(friendMax(slvOf(frSkin())), store.fspd) / 100;
+    const sh = Math.min(friendShMax(slvOf(frSkin())), store.fsh);
     human.shield0 = sh; human.devSh = 0; // Friend shield: at spawn only (Dylan asked)
     setTimeout(() => feed('Friend speed: ' + Math.round(human.spd * 100) + '%, ' + sh + 's shield at spawn'), 300);
   }
@@ -1160,7 +1164,7 @@ function refreshHumanStats() { // recompute the running player's stats from skin
   if (!human || !human.alive) return;
   const id = store.skin;
   Object.assign(human, { spd: 1, turnM: 1, durM: 1, coinM: 1 }, skinStats(id, slvOf(id)));
-  if (id === 'friend') human.spd = Math.min(friendMax(slvOf('friend')), store.fspd) / 100;
+  if (frSkin()) human.spd = Math.min(friendMax(slvOf(frSkin())), store.fspd) / 100;
   if (id === 'dev') { const m = devMax(slvOf('dev')), d = store.dev; human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; }
   applyTrail(human);
 }
@@ -1187,8 +1191,8 @@ $('pup').addEventListener('click', e => {
 });
 // friend trail settings on the pause screen (only while that trail is on)
 function paintFtp2() {
-  const on = store.trail === 'friend' && store.trails.includes('friend'); $('ftp2').hidden = !on; if (!on) return;
-  const lv = tlvOf('friend'), F = store.ftr; F.spd = Math.min(friendMax(lv), Math.max(100, F.spd | 0)); F.sh = Math.min(friendShMax(lv), Math.max(0, F.sh | 0));
+  const on = !!frTrail() && store.trails.includes(frTrail()); $('ftp2').hidden = !on; if (!on) return;
+  const lv = tlvOf(frTrail()), F = store.ftr; F.spd = Math.min(friendMax(lv), Math.max(100, F.spd | 0)); F.sh = Math.min(friendShMax(lv), Math.max(0, F.sh | 0));
   $('ftLook2').innerHTML = Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('');
   $('ftSpd2').max = friendMax(lv); $('ftSpd2').value = F.spd; $('ftSpdV2').textContent = F.spd + '%';
   $('ftSh2').max = friendShMax(lv); $('ftSh2').value = F.sh; $('ftShV2').textContent = F.sh + 's';
@@ -1280,7 +1284,7 @@ function renderShop() {
     // dev skin: its power sliders fold out from a little arrow beside the upgrade button
     if (have && s.id === 'friend') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb fdb" data-fd aria-expanded="${friendOpen}" aria-label="Friend power settings">${friendOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd frp" ${friendOpen ? '' : 'hidden'}><h4>Friend powers</h4><div class="sens"><label for="fSpd">Speed</label><input type="range" id="fSpd" min="100" step="5" data-f="spd"><b id="fSpdV"></b></div><div class="sens"><label for="fSh">Spawn shield</label><input type="range" id="fSh" min="1" step="1" data-f="sh"><b id="fShV"></b></div></div>`);
     if (have && s.id === 'dev') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb" data-dd aria-expanded="${devOpen}" aria-label="Dev power sliders">${devOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd" id="devp" ${devOpen ? '' : 'hidden'}><h4>Dev powers</h4>      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div><label class="fsw"><input type="checkbox" id="dLoop" data-k="loop"><span class="knob"></span>Shield: <b id="dLoopT">spawn only</b></label>      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>`);
-    if (have && s.id === 'smart') btn += `<div class="frt smt"><select data-sms aria-label="Ability to copy">${SKINS.filter(x => smartSkinOk(x.id) && x.id !== 'classic').map(x => `<option value="${x.id}" ${store.smartS === x.id ? 'selected' : ''}>Copy: ${esc(x.name)}</option>`).join('')}</select></div>`;
+    if (have && s.id === 'smart') btn += `<div class="frt smt"><select data-sms aria-label="Ability to copy">${SKINS.filter(x => smartSkinOk(x.id) && x.id !== 'classic').map(x => `<option value="${x.id}" ${store.smartS === x.id ? 'selected' : ''}>Copy: ${esc(x.name)}</option>`).join('')}</select>${store.smartS === 'friend' ? '<div class="sens"><label for="fSpd3">Speed <b id="fSpdV3"></b></label><input type="range" id="fSpd3" min="100" step="5" data-f="spd"></div><div class="sens"><label for="fSh3">Spawn shield <b id="fShV3"></b></label><input type="range" id="fSh3" min="1" step="1" data-f="sh"></div>' : ''}</div>`;
     const stars = have ? `<span class="lv">Level ${lv} of ${MAXLV}</span>` : '';
     return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-pv="${s.id}"></canvas><span class="tag" style="background:${RAR[s.r].col}">${RAR[s.r].name}</span><span class="th">${themeOf(s)}</span><b>${s.name}</b>${stars}<small>${perkText(s.id, have ? lv : 1)}</small>${have ? upgradePreview(s.id) : ''}${btn}</div>`;
   }).join('');
@@ -1367,10 +1371,10 @@ function renderTShop() {
     if (have && t.id !== 'none') { const tl = tlvOf(t.id), tc = tupCost(t.id);
       btn += tl >= MAXLV ? '<button class="up" disabled>Max level</button>' : `<button class="up" data-tup="${t.id}" ${store.coins < tc ? 'disabled' : ''}>Upgrade · ${tc}</button>`; }
     if (t.id === 'smart' && have) btn += `<div class="frt smt"><select data-smt aria-label="Ability to copy">${TRAILS.filter(x => smartTrailOk(x.id)).map(x => `<option value="${x.id}" ${store.smartT === x.id ? 'selected' : ''}>Copy: ${esc(x.name)}</option>`).join('')}</select></div>`;
-    if (t.id === 'friend' && have) { const lv = tlvOf('friend'), F = store.ftr;
+    if (have && (t.id === 'friend' || (t.id === 'smart' && store.smartT === 'friend'))) { const lv = tlvOf(t.id), F = store.ftr;
       btn += `<div class="frt"><select data-fl aria-label="Friend trail look">${Object.entries(LOOKS).map(([k, v]) => `<option value="${k}" ${F.look === k ? 'selected' : ''}>Look: ${v}</option>`).join('')}</select>`
-        + `<div class="sens"><label>Speed <b id="ftSpdV">${Math.min(friendMax(lv), F.spd)}%</b></label><input type="range" data-ft="spd" min="100" max="${friendMax(lv)}" step="5" value="${Math.min(friendMax(lv), F.spd)}"></div>`
-        + `<div class="sens"><label>Spawn shield <b id="ftShV">${Math.min(friendShMax(lv), F.sh)}s</b></label><input type="range" data-ft="sh" min="0" max="${friendShMax(lv)}" step="1" value="${Math.min(friendShMax(lv), F.sh)}"></div></div>`; }
+        + `<div class="sens"><label>Speed <b>${Math.min(friendMax(lv), F.spd)}%</b></label><input type="range" data-ft="spd" min="100" max="${friendMax(lv)}" step="5" value="${Math.min(friendMax(lv), F.spd)}"></div>`
+        + `<div class="sens"><label>Spawn shield <b>${Math.min(friendShMax(lv), F.sh)}s</b></label><input type="range" data-ft="sh" min="0" max="${friendShMax(lv)}" step="1" value="${Math.min(friendShMax(lv), F.sh)}"></div></div>`; }
     return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-tpv="${t.id}"></canvas><span class="tag" style="background:${RAR[t.r].col}">${RAR[t.r].name}</span><span class="th">${t.hol ? HOL[t.hol].name + ' · ' : ''}${lookOf(t.id) ? LOOKS[lookOf(t.id)] + ' look' : 'Matches your skin'}</span><b>${t.name}</b>${have && t.id !== 'none' ? `<span class="lv">Level ${tlvOf(t.id)} of ${MAXLV}</span>` : ''}<small>${trailPerk(t.id, have ? tlvOf(t.id) : 1)}</small>${have && t.id !== 'none' && tlvOf(t.id) < MAXLV ? `<small class="tnx">Next level: ${trailPerk(t.id, tlvOf(t.id) + 1).replace(/^Friend powers: /, '')}</small>` : ''}${btn}</div>`;
   }).join('');
   for (const c of $('trails').querySelectorAll('canvas')) drawSkinPreview(c, store.skin, lookOf(c.dataset.tpv));
@@ -1385,7 +1389,7 @@ $('trails').addEventListener('click', e => {
 $('trails').addEventListener('change', e => { if (e.target.dataset.fl !== undefined) { store.ftr.look = e.target.value; save(); renderTShop(); } if (e.target.dataset.smt !== undefined) { store.smartT = e.target.value; save(); renderTShop(); } });
 $('trails').addEventListener('input', e => { const k = e.target.dataset.ft; if (!k) return;
   store.ftr[k] = +e.target.value; save();
-  if (k === 'spd') $('ftSpdV').textContent = store.ftr.spd + '%'; else $('ftShV').textContent = store.ftr.sh + 's'; });
+  e.target.closest('.sens').querySelector('b').textContent = k === 'spd' ? store.ftr.spd + '%' : store.ftr.sh + 's'; });
 function openTrailCrate(id) {
   const c = shopTCrates().find(x => x.id === id);
   if (!c || store.coins < c.price) return;
@@ -1569,24 +1573,24 @@ function paintDev() {
   }
 }
 function paintFriend() {
-  const on = store.skin === 'friend' && store.skins.includes('friend'), mx = friendMax(slvOf('friend'));
-  store.fspd = Math.min(mx, Math.max(100, store.fspd | 0));
+  const fs = frSkin(), on = !!fs && store.skins.includes(fs);
+  store.fspd = Math.max(100, store.fspd | 0); store.fsh = Math.max(1, store.fsh | 0);
   $('frp2').hidden = !on;
-  const smx = friendShMax(slvOf('friend')); store.fsh = Math.min(smx, Math.max(1, store.fsh | 0));
-  for (const sfx of ['', '2']) {
-    const el = $('fSpd' + sfx); if (!el) continue; el.max = mx; el.value = store.fspd; $('fSpdV' + sfx).textContent = store.fspd + '%';
-    const sh = $('fSh' + sfx); sh.max = smx; sh.value = store.fsh;
-    $('fShV' + sfx).textContent = store.fsh + 's';
+  for (const [sfx, sid] of [['', 'friend'], ['2', fs || 'friend'], ['3', 'smart']]) {
+    const el = $('fSpd' + sfx); if (!el) continue; const mx = friendMax(slvOf(sid)), smx = friendShMax(slvOf(sid));
+    const v = Math.min(mx, store.fspd), w = Math.min(smx, store.fsh);
+    el.max = mx; el.value = v; $('fSpdV' + sfx).textContent = v + '%';
+    const sh = $('fSh' + sfx); sh.max = smx; sh.value = w; $('fShV' + sfx).textContent = w + 's';
   }
 }
 function friendInput(e) {
   const k = e.target.dataset.f;
   if (k === 'sh') store.fsh = +e.target.value; else store.fspd = +e.target.value;
   save(); paintFriend();
-  if (human && human.alive && store.skin === 'friend') {
-    human.spd = store.fspd / 100 * trailSpd();
-    human.shield0 = store.fsh; human.devSh = 0;
-    if (k === 'sh') human.fx.shield = store.fsh; // changing the length gives the shield right away
+  if (human && human.alive && frSkin()) {
+    const lv = slvOf(frSkin()); human.spd = Math.min(friendMax(lv), store.fspd) / 100 * trailSpd();
+    human.shield0 = Math.min(friendShMax(lv), store.fsh); human.devSh = 0;
+    if (k === 'sh') human.fx.shield = human.shield0; // changing the length gives the shield right away
   }
 }
 function devInput(e) {
