@@ -36,9 +36,9 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
 .bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px}
 .coin{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6a8,#ffc300 55%,#c98a00);box-shadow:inset 0 0 0 2px rgba(150,90,0,.5);vertical-align:-.1em;margin-right:4px}
-#coins{position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 122px);padding:6px 12px;font:400 20px 'Lilita One',sans-serif;color:var(--gold)}
-#pause{pointer-events:auto;position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 168px);width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:800 16px Nunito,sans-serif;cursor:pointer}
-.fsb{pointer-events:auto;position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 218px);width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+#coins{position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 156px);padding:6px 12px;font:400 20px 'Lilita One',sans-serif;color:var(--gold)}
+#pause{pointer-events:auto;position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 202px);width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:800 16px Nunito,sans-serif;cursor:pointer}
+.fsb{pointer-events:auto;position:absolute;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 252px);width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .fsb svg{width:22px;height:22px}
 .fsm{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5}
 .fsm[hidden]{display:none}
@@ -205,7 +205,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
 <div id="hud">
   <div id="board" class="pn"><ol id="lb"></ol></div>
   <div id="me" class="pn"><div id="pct">0%</div><div id="sub">0 knockouts</div>
-    <div class="goal"><span id="goalT">Level 1 · claim 5%</span><div class="bar"><i id="goalB"></i></div></div></div>
+    <div class="goal"><span id="goalT">Level 1 · claim 5%</span><div class="bar"><i id="goalB"></i></div></div><div class="goal" title="Land you hold when knocked out is added here. Fill it to clear the level."><span id="lbarT">Level bar 0%</span><div class="bar"><i id="lbarB" style="background:#b4a5ff"></i></div></div></div>
   <div id="coins" class="pn"><span class="coin"></span><span id="coinN">0</span></div>
   <button id="pause" aria-label="Pause">II</button>
   <button id="fs" class="fsb" aria-label="Full screen"></button>
@@ -244,8 +244,8 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 12:02 UTC</div>
-    <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it.</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 12:08 UTC</div>
+    <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
 
@@ -258,6 +258,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><b id="sKills">0</b><small>Knockouts</small></div>
       <div><b id="sCoins">0</b><small>Coins earned</small></div>
     </div>
+    <div class="goal" id="oBar" style="margin:4px 0 14px"><span id="oBarT"></span><div class="bar" style="height:12px"><i id="oBarB" style="background:#b4a5ff;transition:width .8s"></i></div></div>
     <button class="go" id="again">Try level 1 again</button>
     <div class="row"><button class="go2" id="shop2">Skin shop</button><button class="go2" id="home2">Menu</button></div>
   </div>
@@ -482,6 +483,7 @@ function normStore(o) {
   o.fspd = Math.max(100, o.fspd | 0) || 100;
   o.fsh = Math.max(1, o.fsh | 0) || 3; o.fshOn = !!o.fshOn; // fshOn now = shield refills every loop (off = spawn only)
   if (!o.slv || typeof o.slv !== 'object') o.slv = {};
+  if (!o.lbar || typeof o.lbar !== 'object') o.lbar = {}; // level bar: land % banked from knockouts, per level
   return o;
 }
 let slot = 1;
@@ -689,6 +691,7 @@ function praiseRank(rank) {
 function kill(p, killer, why) {
   if (!p.alive) return;
   p.alive = false;
+  p.deathPct = p.count / AREA * 100; // land held at the moment of the knockout (feeds the level bar)
   burst(p.x, p.y, p.col, 28);
   for (const c of p.trail) if (trl[c] === p.id) trl[c] = 0;
   p.trail = []; p.pts = [];
@@ -987,7 +990,14 @@ function startGame() {
 function gameOver(killer, why) {
   mode = 'dead';
   const peak = human.peak / AREA * 100;
-  store.best = Math.max(store.best || 0, peak); save();
+  store.best = Math.max(store.best || 0, peak);
+  // level bar: the land you held when knocked out is banked for this level
+  const lvl = playLvl, had = Math.min(100, +store.lbar[lvl] || 0), gain = Math.max(0, human.deathPct || 0), now = Math.min(100, had + gain);
+  store.lbar[lvl] = Math.round(now * 100) / 100; save();
+  if (now >= 100) { // full bar: clear the level anyway
+    lbarGain = gain; setTimeout(() => { if (mode !== 'dead') return; clearWhy = 'bar'; mode = 'play'; levelClear(); }, 900);
+    return;
+  }
   let cause = '';
   if (why === 'swallowed') cause = (killer ? killer.name : 'Someone') + ' claimed all of your land.';
   else if (why === 'head') cause = 'Head-on crash with ' + (killer ? killer.name : 'a rival') + '.';
@@ -999,20 +1009,23 @@ function gameOver(killer, why) {
     $('sPeak').textContent = peak.toFixed(2) + '%';
     $('sKills').textContent = human.kills;
     $('sCoins').textContent = run.coins;
-    refreshMenu(); show('over');
+    $('oBarT').textContent = 'Level bar: +' + gain.toFixed(1) + '% → ' + now.toFixed(1) + '% of 100%';
+    $('oBarB').style.width = had + '%'; refreshMenu(); show('over');
+    requestAnimationFrame(() => requestAnimationFrame(() => { $('oBarB').style.width = now + '%'; }));
   }, 900);
 }
 
-let clearWhy = 'land';
+let clearWhy = 'land', lbarGain = 0;
 function levelClear() {
   if (mode !== 'play') return;
   const lvl = playLvl, replay = lvl < store.level, bonus = Math.round((100 + lvl * 25) * (replay ? .5 : 1));
   earn(bonus);
   mode = 'won';
   if (!replay) store.level = lvl + 1;
+  store.lbar[lvl] = 0; // bar starts fresh if you replay this level
   playLvl = lvl + 1; save();
-  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : 'You claimed the whole board. ') + 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ' + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
-  $('cPct').textContent = (human.count / AREA * 100).toFixed(1) + '%';
+  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : clearWhy === 'bar' ? 'Your level bar filled to 100%. ' : 'You claimed the whole board. ') + 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ' + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
+  $('cPct').textContent = (clearWhy === 'bar' ? lbarGain : human.count / AREA * 100).toFixed(1) + '%';
   $('cKills').textContent = human.kills;
   $('cCoins').textContent = run.coins;
   burst(human.x, human.y, '#fee440', 60);
@@ -1954,6 +1967,7 @@ function hud() {
     if (human.alive && mode === 'play') praiseRank(ranked.indexOf(human) + 1);
     $('sub').textContent = human.kills + (human.kills === 1 ? ' knockout' : ' knockouts') + (human.alive ? ' · #' + (ranked.indexOf(human) + 1) : '');
     $('goalB').style.width = Math.min(100, pct / goalOf(playLvl) * 100) + '%';
+    const lb = Math.min(100, +store.lbar[playLvl] || 0); $('lbarT').textContent = 'Level bar ' + lb.toFixed(1) + '%'; $('lbarB').style.width = lb + '%';
     $('coinN').textContent = store.coins;
     const act = POWERS.filter(pw => pw.dur && (pw.id === 'freeze' ? 0 : human.fx[pw.id]) > 0);
     $('fx').innerHTML = act.map(pw => `<div class="pn" style="color:${pw.col}">${pw.name}<div class="bar"><i style="background:${pw.col};width:${human.fx[pw.id] / pw.dur * 100}%"></i></div></div>`).join('')
