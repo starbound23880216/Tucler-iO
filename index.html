@@ -244,7 +244,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 12:11 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 12:15 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -324,7 +324,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div class="sens"><label for="dInv2">Invisibility</label><input type="range" id="dInv2" min="0" step="5" data-k="inv"><b id="dInvV2"></b></div></div>
     <div class="devp frp" id="frp2" hidden><h4>Friend powers</h4>
       <div class="sens"><label for="fSpd2">Speed</label><input type="range" id="fSpd2" min="100" step="5" data-f="spd"><b id="fSpdV2"></b></div>
-      <label class="fsw"><input type="checkbox" id="fOn2" data-f="on"><span class="knob"></span>Shield: <b id="fOn2T">spawn only</b></label><div class="sens"><label for="fSh2">Shield length</label><input type="range" id="fSh2" min="1" step="1" data-f="sh"><b id="fShV2"></b></div></div>
+      <div class="sens"><label for="fSh2">Spawn shield</label><input type="range" id="fSh2" min="1" step="1" data-f="sh"><b id="fShV2"></b></div></div>
     <button class="go2" id="pfs">Full screen</button>
     <button class="go2" id="quit">Quit to menu</button>
   </div>
@@ -481,7 +481,7 @@ function normStore(o) {
   if (fr && !o.skins.includes('friend')) o.skins.push('friend');
   if (!fr) { o.skins = o.skins.filter(x => x !== 'friend'); if (o.skin === 'friend') o.skin = 'classic'; }
   o.fspd = Math.max(100, o.fspd | 0) || 100;
-  o.fsh = Math.max(1, o.fsh | 0) || 3; o.fshOn = !!o.fshOn; // fshOn now = shield refills every loop (off = spawn only)
+  o.fsh = Math.max(1, o.fsh | 0) || 3; // Friend shield is spawn only
   if (!o.slv || typeof o.slv !== 'object') o.slv = {};
   if (!o.lbar || typeof o.lbar !== 'object') o.lbar = {}; // level bar: land % banked from knockouts, per level
   return o;
@@ -965,8 +965,8 @@ function startGame() {
   if (store.skin === 'friend') {
     human.spd = Math.min(friendMax(slvOf('friend')), store.fspd) / 100;
     const sh = Math.min(friendShMax(slvOf('friend')), store.fsh);
-    human.shield0 = sh; human.devSh = store.fshOn ? sh : 0; // devSh refills the shield on every closed loop
-    setTimeout(() => feed('Friend speed: ' + Math.round(human.spd * 100) + '%, ' + sh + 's shield ' + (store.fshOn ? 'every loop' : 'on spawn only')), 300);
+    human.shield0 = sh; human.devSh = 0; // Friend shield: at spawn only (Dylan asked)
+    setTimeout(() => feed('Friend speed: ' + Math.round(human.spd * 100) + '%, ' + sh + 's shield at spawn'), 300);
   }
   if (store.skin === 'dev') { const m = devMax(slvOf('dev')), d = store.dev;
     human.spd = Math.min(m.spd, Math.max(100, d.spd | 0)) / 100; human.shield0 = Math.min(m.sh, Math.max(0, +d.sh || 0)); human.inv = Math.min(m.inv, Math.max(0, d.inv | 0)) / 100; human.devSh = d.loop ? human.shield0 : 0;
@@ -1125,7 +1125,7 @@ function renderShop() {
     let btn = on ? '<button class="eq" disabled>Equipped</button>' : have ? `<button data-eq="${s.id}">Equip</button>` : `<button disabled>${where}</button>`;
     if (have) btn += lv >= MAXLV ? '<button class="up" disabled>Max level</button>' : `<button class="up" data-up="${s.id}" ${store.coins < cost ? 'disabled' : ''}>Upgrade · ${cost}</button>`;
     // dev skin: its power sliders fold out from a little arrow beside the upgrade button
-    if (have && s.id === 'friend') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb fdb" data-fd aria-expanded="${friendOpen}" aria-label="Friend power settings">${friendOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd frp" ${friendOpen ? '' : 'hidden'}><h4>Friend powers</h4><div class="sens"><label for="fSpd">Speed</label><input type="range" id="fSpd" min="100" step="5" data-f="spd"><b id="fSpdV"></b></div><label class="fsw"><input type="checkbox" id="fOn" data-f="on"><span class="knob"></span>Shield: <b id="fOnT">spawn only</b></label><div class="sens"><label for="fSh">Shield length</label><input type="range" id="fSh" min="1" step="1" data-f="sh"><b id="fShV"></b></div></div>`);
+    if (have && s.id === 'friend') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb fdb" data-fd aria-expanded="${friendOpen}" aria-label="Friend power settings">${friendOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd frp" ${friendOpen ? '' : 'hidden'}><h4>Friend powers</h4><div class="sens"><label for="fSpd">Speed</label><input type="range" id="fSpd" min="100" step="5" data-f="spd"><b id="fSpdV"></b></div><div class="sens"><label for="fSh">Spawn shield</label><input type="range" id="fSh" min="1" step="1" data-f="sh"><b id="fShV"></b></div></div>`);
     if (have && s.id === 'dev') btn = btn.replace(/(<button class="up"[^>]*>[^<]*<\/button>)$/, `<div class="uprow">$1<button class="ddb" data-dd aria-expanded="${devOpen}" aria-label="Dev power sliders">${devOpen ? '&#9652;' : '&#9662;'}</button></div><div class="devp devdd" id="devp" ${devOpen ? '' : 'hidden'}><h4>Dev powers</h4>      <div class="sens"><label for="dSpd">Speed</label><input type="range" id="dSpd" min="100" step="5" data-k="spd"><b id="dSpdV"></b></div>      <div class="sens"><label for="dSh">Shield</label><input type="range" id="dSh" min="0" step="1" data-k="sh"><b id="dShV"></b></div><label class="fsw"><input type="checkbox" id="dLoop" data-k="loop"><span class="knob"></span>Shield: <b id="dLoopT">spawn only</b></label>      <div class="sens"><label for="dInv">Invisibility</label><input type="range" id="dInv" min="0" step="5" data-k="inv"><b id="dInvV"></b></div></div>`);
     const stars = have ? `<span class="lv">Level ${lv} of ${MAXLV}</span>` : '';
     return `<div class="sk ${on ? 'on' : ''} ${have ? '' : 'lock'}"><canvas width="192" height="192" data-pv="${s.id}"></canvas><span class="tag" style="background:${RAR[s.r].col}">${RAR[s.r].name}</span><span class="th">${themeOf(s)}</span><b>${s.name}</b>${stars}<small>${perkText(s.id, have ? lv : 1)}</small>${have ? upgradePreview(s.id) : ''}${btn}</div>`;
@@ -1138,7 +1138,7 @@ $('skq').addEventListener('input', renderShop);
 $('skshow').addEventListener('change', renderShop);
 $('sksort').addEventListener('change', renderShop);
 $('skins').addEventListener('click', e => { if (e.target.closest('[data-dd]')) { devOpen = !devOpen; renderShop(); } if (e.target.closest('[data-fd]')) { friendOpen = !friendOpen; renderShop(); } });
-$('skins').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.f === 'on') friendInput(e); if (e.target.dataset && e.target.dataset.k === 'loop') devInput(e); });
+$('skins').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.k === 'loop') devInput(e); });
 $('skins').addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k) devInput(e); if (e.target.dataset && e.target.dataset.f) friendInput(e); });
 function rollChest(c) {
   let roll = Math.random() * 100, rar = 'common';
@@ -1343,17 +1343,17 @@ function paintFriend() {
   const smx = friendShMax(slvOf('friend')); store.fsh = Math.min(smx, Math.max(1, store.fsh | 0));
   for (const sfx of ['', '2']) {
     const el = $('fSpd' + sfx); if (!el) continue; el.max = mx; el.value = store.fspd; $('fSpdV' + sfx).textContent = store.fspd + '%';
-    $('fOn' + sfx).checked = store.fshOn; const sh = $('fSh' + sfx); sh.max = smx; sh.value = store.fsh;
-    $('fShV' + sfx).textContent = store.fsh + 's'; $('fOn' + sfx + 'T').textContent = store.fshOn ? 'every loop' : 'spawn only';
+    const sh = $('fSh' + sfx); sh.max = smx; sh.value = store.fsh;
+    $('fShV' + sfx).textContent = store.fsh + 's';
   }
 }
 function friendInput(e) {
   const k = e.target.dataset.f;
-  if (k === 'on') store.fshOn = e.target.checked; else if (k === 'sh') store.fsh = +e.target.value; else store.fspd = +e.target.value;
+  if (k === 'sh') store.fsh = +e.target.value; else store.fspd = +e.target.value;
   save(); paintFriend();
   if (human && human.alive && store.skin === 'friend') {
     human.spd = store.fspd / 100;
-    human.shield0 = store.fsh; human.devSh = store.fshOn ? store.fsh : 0;
+    human.shield0 = store.fsh; human.devSh = 0;
     if (k === 'sh') human.fx.shield = store.fsh; // changing the length gives the shield right away
   }
 }
@@ -1364,7 +1364,6 @@ function devInput(e) {
 for (const id of ['dSpd2', 'dSh2', 'dInv2']) $(id).addEventListener('input', devInput);
 $('dLoop2').addEventListener('change', devInput);
 for (const id of ['fSpd2', 'fSh2']) $(id).addEventListener('input', friendInput);
-$('fOn2').addEventListener('change', friendInput);
 function paintSlots() {
   $('slots').innerHTML = [1, 2, 3].map(n => {
     const o = n === slot ? store : readSlot(n);
