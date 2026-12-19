@@ -253,7 +253,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-19 14:33 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-19 22:05 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -365,12 +365,14 @@ const K = 3, MW = 120, N = MW * K, CELLS = N * N, MC = MW / 2, MR = MW / 2 - .5;
 const SPEED = 7.5, TURN = 6.2, CRATES = 10;
 const COLORS = ['#ff5d73','#ffb000','#3ddc97','#4cc9f0','#b388ff','#f15bb5','#ff8c42','#9ef01a','#fee440','#2ec4b6','#c77dff','#ff6b6b','#80ed99','#00bbf9','#e9c46a','#f72585','#06d6a0','#ffd6a5'];
 const PICK = COLORS.slice(0, 6);
-const NAMES = ['Juniper','Quill','Bramble','Pixel Moth','Saffron','Nimbus','Tangle','Cobalt','Marzipan','Ruckus','Fennel','Ziggurat','Wobble','Lantern','Pebble','Sorrel','Gizmo','Haiku','Dumpling','Static','Sprocket','Mango','Thistle','Orbit'];
+const NAMES = ['Brisket','Calypso','Dynamo','Echo','Fizz','Gumdrop','Hopscotch','Inkwell','Jinx','Kazoo','Juniper','Quill','Bramble','Pixel Moth','Saffron','Nimbus','Tangle','Cobalt','Marzipan','Ruckus','Fennel','Ziggurat','Wobble','Lantern','Pebble','Sorrel','Gizmo','Haiku','Dumpling','Static','Sprocket','Mango','Thistle','Orbit'];
 const EMPTY_HEX = '#262352';
 const goalOf = l => 100;
-const botsOf = l => Math.min(16, 1 + l * 2);
+// Levels 1-11 ramp up as before; from 11 to the final level 30 bots keep getting harder in a straight line (Dylan asked)
+const MAXL = 30, past11 = l => Math.max(0, Math.min(MAXL, l) - 11) / (MAXL - 11);
+const botsOf = l => Math.min(16, 1 + l * 2) + Math.round(14 * past11(l)); // 16 at level 8-11, 30 at level 30
 // bot difficulty per level: speed, reaction time, aggression, greed
-const diff = l => ({ spd: Math.min(1.12, .74 + l * .05), think: Math.max(.07, .34 - l * .035), aggr: Math.min(1.5, .05 + l * .13), greed: Math.min(80, 12 + l * 7) });
+const diff = l => { const t = past11(l); return { spd: Math.min(1.12, .74 + l * .05) + .28 * t, think: Math.max(.07, .34 - l * .035) - .025 * t, aggr: Math.min(1.5, .05 + l * .13) + 1.5 * t, greed: Math.min(80, 12 + l * 7) + 15 * t }; };
 
 const SKINS = [
   { id: 'classic', name: 'Classic', r: 'starter', perk: 'No perk' },
@@ -540,7 +542,7 @@ let parts = [], floats = [], crates = [];
 const slotKey = n => n === 1 ? 'tessera' : 'tessera.' + n;
 function readSlot(n) { try { const o = JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
 function normStore(o) {
-  o.coins = o.coins | 0; o.level = Math.max(1, o.level | 0);
+  o.coins = o.coins | 0; o.level = Math.min(MAXL, Math.max(1, o.level | 0));
   if (!Array.isArray(o.skins)) o.skins = ['classic'];
   const dev = (() => { try { return localStorage.getItem('tessera.dev') === '1'; } catch (e) { return false; } })();
   if (dev && !o.skins.includes('dev')) o.skins.push('dev');
@@ -1079,7 +1081,7 @@ function refreshMenu() {
   $('mLvl').textContent = store.level; $('mCoins').textContent = store.coins;
   for (const b of ['play', 'shopPlay', 'tshopPlay']) $(b).textContent = 'Play level ' + l;
   $('again').textContent = 'Try level ' + l + ' again';
-  $('lvTxt').textContent = l < store.level ? 'Level ' + l + ' (beaten)' : 'Level ' + l + (store.level > 1 ? ' (newest)' : '');
+  $('lvTxt').textContent = l < store.level || (l >= MAXL && store.won) ? 'Level ' + l + ' (beaten)' : 'Level ' + l + (store.level > 1 ? ' (newest)' : '');
   $('lvDown').disabled = l <= 1; $('lvUp').disabled = l >= store.level;
   $('lvpick').hidden = store.level <= 1;
   paintSlots(); paintDev(); paintFriend();
@@ -1149,13 +1151,16 @@ function gameOver(killer, why) {
 let clearWhy = 'land', lbarGain = 0;
 function levelClear() {
   if (mode !== 'play') return;
-  const lvl = playLvl, replay = lvl < store.level, bonus = Math.round((100 + lvl * 25) * (replay ? .5 : 1));
+  const lvl = playLvl, replay = lvl < store.level || (lvl >= MAXL && store.won), bonus = Math.round((100 + lvl * 25) * (replay ? .5 : 1));
   earn(bonus);
   mode = 'won';
-  if (!replay) store.level = lvl + 1;
+  const last = lvl >= MAXL;
+  if (!replay) store.level = Math.min(MAXL, lvl + 1);
+  if (last) store.won = 1; // beat the final level
   store.lbar[lvl] = 0; // bar starts fresh if you replay this level
-  playLvl = lvl + 1; save();
-  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : clearWhy === 'bar' ? 'Your level bar filled to 100%. ' : 'You claimed the whole board. ') + 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ' + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
+  playLvl = Math.min(MAXL, lvl + 1); save();
+  $('next').textContent = last ? 'Play level ' + MAXL + ' again' : 'Next level';
+  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : clearWhy === 'bar' ? 'Your level bar filled to 100%. ' : 'You claimed the whole board. ') + (last ? 'You beat level ' + MAXL + ', the final level! ' : 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ') + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
   $('cPct').textContent = (clearWhy === 'bar' ? lbarGain : human.count / AREA * 100).toFixed(1) + '%';
   $('cKills').textContent = human.kills;
   $('cCoins').textContent = run.coins;
