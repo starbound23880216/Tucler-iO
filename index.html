@@ -253,7 +253,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-18 23:37 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-19 14:33 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -686,12 +686,14 @@ function setOwn(c, id) {
   const old = own[c]; if (old === id) return;
   if (core[c]) { if (old && players[old]) players[old].count--; if (id) players[id].count++; }
   own[c] = id; px[c] = id ? players[id].pk : EMPTY; dirty = true;
+  { const x = c % N, y = (c / N) | 0, tx = (x / TS) | 0, ty = (y / TS) | 0; tileVer[ty * TN + tx]++; // land tiles to redraw (the cell's own tile, and the left/up neighbours that sample it)
+    if (x % TS === 0 && tx) tileVer[ty * TN + tx - 1]++; if (y % TS === 0 && ty) { tileVer[(ty - 1) * TN + tx]++; if (x % TS === 0 && tx) tileVer[(ty - 1) * TN + tx - 1]++; } }
   if (id) { const p = players[id], x = c % N, y = (c / N) | 0; if (x < p.bx0) p.bx0 = x; if (x > p.bx1) p.bx1 = x; if (y < p.by0) p.by0 = y; if (y > p.by1) p.by1 = y; }
 }
 function boxOf(p) { return [Math.max(0, p.bx0 - 1), Math.max(0, p.by0 - 1), Math.min(N - 1, p.bx1 + 1), Math.min(N - 1, p.by1 + 1)]; }
 
 function resetWorld() {
-  own.fill(0); trl.fill(0); for (let c = 0; c < CELLS; c++) px[c] = inA[c] ? EMPTY : 0; dirty = true;
+  own.fill(0); trl.fill(0); landEpoch++; for (let c = 0; c < CELLS; c++) px[c] = inA[c] ? EMPTY : 0; dirty = true;
   players = [null]; parts = []; floats = []; crates = []; human = null;
   for (let i = 0; i < CRATES; i++) addCrate();
 }
@@ -2162,20 +2164,26 @@ const MSQ = [null,
   [[.5,0,1,0,1,.5],[0,.5,.5,1,0,1]], [[.5,0,1,0,1,1,.5,1]], [[.5,0,1,0,1,1,0,1,0,.5]],
   [[0,0,.5,0,0,.5]], [[0,0,.5,0,.5,1,0,1]], [[0,0,.5,0,0,.5],[.5,1,1,.5,1,1]],
   [[0,0,.5,0,1,.5,1,1,0,1]], [[0,0,1,0,1,.5,0,.5]], [[0,0,1,0,1,.5,.5,1,0,1]], [[0,0,1,0,1,1,.5,1,0,.5]]];
-function drawLand(cw, ch) {
-  const z = S / K, o = z / 2;
-  const i0 = Math.max(0, Math.floor(-OX / z) - 1), i1 = Math.min(N - 2, Math.ceil((cw - OX) / z) + 1);
-  const j0 = Math.max(0, Math.floor(-OY / z) - 1), j1 = Math.min(N - 2, Math.ceil((ch - OY) / z) + 1);
-  const paths = new Map(), P = id => { let p = paths.get(id); if (!p) { p = new Path2D(); paths.set(id, p); } return p; };
+// Land is drawn in cached tiles (TS x TS cells each). A tile is redrawn only when one of its cells changes owner,
+// so a full board costs a few drawImage calls per frame instead of re-tracing every edge (this was the main lag).
+const TS = 24, TN = Math.ceil(N / TS), tileVer = new Uint32Array(TN * TN);
+let landEpoch = 1;
+const tileCache = new Map(), tilePool = [];
+function drawLandTile(tc, tx, ty, z) {
+  const g = tc.g, pad = 2, o = z / 2;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, tc.cv.width, tc.cv.height);
+  const ox = pad - Math.round(tx * TS * z + o), oy = pad - Math.round(ty * TS * z + o); // world px -> tile px (whole-pixel tile origin, so tiles line up exactly)
+  const i0 = tx * TS, i1 = Math.min(N - 2, i0 + TS - 1), j0 = ty * TS, j1 = Math.min(N - 2, j0 + TS - 1);
+  const paths = new Map(), P = id => { let q = paths.get(id); if (!q) { q = new Path2D(); paths.set(id, q); } return q; };
   const ids = [0, 0, 0, 0];
   for (let j = j0; j <= j1; j++) {
-    const y = OY + j * z + o;
+    const y = oy + j * z + o;
     for (let i = i0; i <= i1; i++) {
       const c = j * N + i, a = own[c], b = own[c + 1], d = own[c + N + 1], e = own[c + N];
       if (a && a === b && a === d && a === e) {
         let k = i + 1;
         while (k <= i1) { const c2 = j * N + k; if (own[c2 + 1] !== a || own[c2 + N + 1] !== a) break; k++; }
-        P(a).rect(OX + i * z + o - .5, y - .5, (k - i) * z + 1, z + 1);
+        P(a).rect(ox + i * z + o - .5, y - .5, (k - i) * z + 1, z + 1);
         i = k - 1; continue;
       }
       if (!(a | b | d | e)) continue;
@@ -2183,7 +2191,7 @@ function drawLand(cw, ch) {
       for (let q = 0; q < 4; q++) {
         const id = ids[q]; if (!id || ids.indexOf(id) < q) continue;
         const m = (a === id ? 8 : 0) | (b === id ? 4 : 0) | (d === id ? 2 : 0) | (e === id ? 1 : 0);
-        const x = OX + i * z + o, p = P(id);
+        const x = ox + i * z + o, p = P(id);
         if (m === 15) { p.rect(x - .5, y - .5, z + 1, z + 1); continue; }
         for (const poly of MSQ[m]) {
           p.moveTo(x + poly[0] * z, y + poly[1] * z);
@@ -2193,10 +2201,24 @@ function drawLand(cw, ch) {
       }
     }
   }
-  ctx.lineJoin = 'round'; ctx.lineWidth = 1;
-  for (const [id, p] of paths) {
-    const pl = players[id]; if (!pl) continue;
-    ctx.fillStyle = pl.col; ctx.fill(p); ctx.strokeStyle = pl.col; ctx.stroke(p);
+  g.lineJoin = 'round'; g.lineWidth = 1;
+  for (const [id, p] of paths) { const pl = players[id]; if (!pl) continue; g.fillStyle = pl.col; g.fill(p); g.strokeStyle = pl.col; g.stroke(p); }
+}
+function drawLand(cw, ch) {
+  const z = S / K, o = z / 2, pad = 2, size = Math.ceil(TS * z) + pad * 2;
+  const tx0 = Math.max(0, Math.floor((-OX - o) / (TS * z))), tx1 = Math.min(TN - 1, Math.floor((cw - OX) / (TS * z)));
+  const ty0 = Math.max(0, Math.floor((-OY - o) / (TS * z))), ty1 = Math.min(TN - 1, Math.floor((ch - OY) / (TS * z)));
+  // drop tiles that left the screen (keep a one-tile margin) so memory stays small
+  for (const [k, tc] of tileCache) { const tx = k % TN, ty = (k / TN) | 0; if (tx < tx0 - 1 || tx > tx1 + 1 || ty < ty0 - 1 || ty > ty1 + 1 || tc.z !== z) { tileCache.delete(k); tilePool.push(tc); } }
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    const k = ty * TN + tx; let tc = tileCache.get(k);
+    if (!tc) {
+      tc = tilePool.pop() || (() => { const cv2 = document.createElement('canvas'); return { cv: cv2, g: cv2.getContext('2d') }; })();
+      if (tc.cv.width !== size) { tc.cv.width = tc.cv.height = size; }
+      tc.ver = -1; tileCache.set(k, tc);
+    }
+    if (tc.ver !== tileVer[k] || tc.ep !== landEpoch || tc.z !== z) { tc.z = z; tc.ver = tileVer[k]; tc.ep = landEpoch; drawLandTile(tc, tx, ty, z); }
+    ctx.drawImage(tc.cv, OX + Math.round(tx * TS * z + o) - pad, OY + Math.round(ty * TS * z + o) - pad);
   }
 }
 
@@ -2339,7 +2361,7 @@ function frame(now) {
 
 startAttract();
 requestAnimationFrame(frame);
-window.__tessera = { get players() { return players; }, get mode() { return mode; }, get crates() { return crates; }, step, startGame, own, trl, N, store, openCrate, kill, praiseGain };
+window.__tessera = { get players() { return players; }, get mode() { return mode; }, get crates() { return crates; }, step, startGame, own, trl, N, store, openCrate, kill, praiseGain, render, renderMini, hud };
 /* ---------- installable app ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 let instEvt = null;
