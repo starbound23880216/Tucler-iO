@@ -374,7 +374,8 @@ const goalOf = l => 100;
 const MAXL = 250, past11 = l => Math.max(0, Math.min(30, l) - 11) / 19, past30 = l => Math.max(0, Math.min(MAXL, l) - 30) / (MAXL - 30);
 const botsOf = l => Math.min(16, 1 + l * 2) + Math.round(14 * past11(l)) + Math.round(10 * past30(l)); // 16 at 8-11, 30 at 30, 40 at 250
 // rebirth (Dylan asked): at level 250 with 100,000 coins you can start over; each rebirth adds +2x coins
-const REBIRTH_COST = 100000, rbMult = () => store.rb ? 2 * store.rb : 1;
+// first rebirth costs 100,000 coins, and each one after costs 100,000 more than the last (Dylan asked)
+const rbCost = () => 100000 * ((store.rb | 0) + 1), rbMult = () => store.rb ? 2 * store.rb : 1;
 // bot difficulty per level: speed, reaction time, aggression, greed
 const diff = l => { const t = past11(l), u = past30(l); return { spd: Math.min(1.12, .74 + l * .05) + .28 * t + .2 * u, think: Math.max(.07, .34 - l * .035) - .025 * t - .015 * u, aggr: Math.min(1.5, .05 + l * .13) + 1.5 * t + u, greed: Math.min(80, 12 + l * 7) + 15 * t + 4 * u }; };
 
@@ -1089,7 +1090,7 @@ function refreshMenu() {
   $('lvDown').disabled = $('lvDown10').disabled = l <= 1; $('lvUp').disabled = $('lvUp10').disabled = l >= store.level;
   $('mRb').hidden = !store.rb; $('mRb').textContent = 'Rebirth ' + (store.rb | 0) + ' · ' + rbMult() + 'x coins';
   const rb = $('rebirth'); rb.hidden = store.level < MAXL;
-  if (!rb.classList.contains('warn')) { rb.disabled = store.coins < REBIRTH_COST; rb.textContent = store.coins < REBIRTH_COST ? 'Rebirth (need ' + REBIRTH_COST.toLocaleString() + ' coins)' : 'Rebirth for ' + (2 * ((store.rb | 0) + 1)) + 'x coins'; }
+  if (!rb.classList.contains('warn')) { rb.disabled = store.coins < rbCost(); rb.textContent = store.coins < rbCost() ? 'Rebirth (need ' + rbCost().toLocaleString() + ' coins)' : 'Rebirth for ' + (2 * ((store.rb | 0) + 1)) + 'x coins'; }
   $('lvpick').hidden = store.level <= 1;
   paintSlots(); paintDev(); paintFriend();
 }
@@ -1167,7 +1168,7 @@ function levelClear() {
   store.lbar[lvl] = 0; // bar starts fresh if you replay this level
   playLvl = Math.min(MAXL, lvl + 1); save();
   $('next').textContent = last ? 'Play level ' + MAXL + ' again' : 'Next level';
-  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : clearWhy === 'bar' ? 'Your level bar filled to 100%. ' : 'You claimed the whole board. ') + (last ? 'You beat level ' + MAXL + ', the final level! With ' + REBIRTH_COST.toLocaleString() + ' coins you can rebirth from the menu. ' : 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ') + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
+  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : clearWhy === 'bar' ? 'Your level bar filled to 100%. ' : 'You claimed the whole board. ') + (last ? 'You beat level ' + MAXL + ', the final level! With ' + rbCost().toLocaleString() + ' coins you can rebirth from the menu. ' : 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ') + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
   $('cPct').textContent = (clearWhy === 'bar' ? lbarGain : human.count / AREA * 100).toFixed(1) + '%';
   $('cKills').textContent = human.kills;
   $('cCoins').textContent = run.coins;
@@ -1662,7 +1663,7 @@ $('lvDown10').addEventListener('click', () => { playLvl = Math.max(1, playLvl - 
 $('lvUp10').addEventListener('click', () => { playLvl = Math.min(store.level, playLvl + 10); refreshMenu(); });
 let rebirthT = null;
 $('rebirth').addEventListener('click', () => {
-  const b = $('rebirth'); if (store.level < MAXL || store.coins < REBIRTH_COST) return;
+  const b = $('rebirth'); if (store.level < MAXL || store.coins < rbCost()) return;
   if (!b.classList.contains('warn')) { b.classList.add('warn'); b.textContent = 'Tap again: reset all but holiday skins and trails'; clearTimeout(rebirthT); rebirthT = setTimeout(() => { b.classList.remove('warn'); refreshMenu(); }, 4000); return; }
   clearTimeout(rebirthT); b.classList.remove('warn');
   // keep holiday skins and trails (with their levels), settings, and the rebirth count; everything else starts over
