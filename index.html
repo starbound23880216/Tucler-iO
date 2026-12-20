@@ -102,7 +102,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .slots button{padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:800 12px/1.3 'Nunito',system-ui,sans-serif;cursor:pointer}
 .slots button b{display:block;font:400 16px 'Lilita One',system-ui,sans-serif}
 .slots button[aria-pressed="true"]{border-color:#4cc9f0;background:rgba(76,201,240,.16)}
-.lvpick{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px}
+.lvpick{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px}
+.rebirth{border-color:#ffd23f;color:#ffd23f;margin-bottom:8px}.rebirth.warn{background:#ffd23f;color:#1b1838}.rebirth:disabled{opacity:.6;cursor:default}#mRb{color:#ffd23f;font-weight:800}
 .lvpick[hidden]{display:none}
 .lvpick button{width:40px;height:36px;border-radius:10px;border:2px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:400 24px/1 'Lilita One',system-ui,sans-serif;cursor:pointer}
 .lvpick button:disabled{opacity:.3;cursor:default}
@@ -236,12 +237,13 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
     <h1 id="logo">Tucker_IO</h1>
     <p>Leave home, draw a loop, come back. Everything inside the loop becomes yours. Own 100% of the round board, or knock out every rival, to clear a level.</p>
     <div id="hol" class="hol" hidden></div>
-    <div class="meta"><span>Level <b id="mLvl">1</b></span><span><span class="coin"></span><b id="mCoins">0</b></span></div>
+    <div class="meta"><span>Level <b id="mLvl">1</b></span><span><span class="coin"></span><b id="mCoins">0</b></span><span id="mRb" hidden></span></div>
     <div class="slots" id="slots" role="group" aria-label="Save slots"></div>
     <input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off">
     <div id="sw" role="group" aria-label="Pick your colour" hidden></div>
     <div class="huerow"><label for="hue">Colour</label><input type="range" id="hue" min="0" max="359" step="1" aria-label="Colour slider"><i id="hueDot"></i></div>
-    <div class="lvpick" id="lvpick"><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button></div>
+    <div class="lvpick" id="lvpick"><button id="lvDown10" aria-label="10 levels easier">&#171;</button><button id="lvDown" aria-label="Easier level">&#8249;</button><span id="lvTxt">Level 1</span><button id="lvUp" aria-label="Harder level">&#8250;</button><button id="lvUp10" aria-label="10 levels harder">&#187;</button></div>
+    <button class="go2 rebirth" id="rebirth" hidden>Rebirth</button>
     <button class="go" id="play">Play level 1</button>
     <button class="go2" id="shop1">Skin shop</button>
     <button class="go2" id="tshop1">Trail shop</button>
@@ -253,7 +255,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-19 22:05 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-20 11:42 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -368,11 +370,13 @@ const PICK = COLORS.slice(0, 6);
 const NAMES = ['Brisket','Calypso','Dynamo','Echo','Fizz','Gumdrop','Hopscotch','Inkwell','Jinx','Kazoo','Juniper','Quill','Bramble','Pixel Moth','Saffron','Nimbus','Tangle','Cobalt','Marzipan','Ruckus','Fennel','Ziggurat','Wobble','Lantern','Pebble','Sorrel','Gizmo','Haiku','Dumpling','Static','Sprocket','Mango','Thistle','Orbit'];
 const EMPTY_HEX = '#262352';
 const goalOf = l => 100;
-// Levels 1-11 ramp up as before; from 11 to the final level 30 bots keep getting harder in a straight line (Dylan asked)
-const MAXL = 30, past11 = l => Math.max(0, Math.min(MAXL, l) - 11) / (MAXL - 11);
-const botsOf = l => Math.min(16, 1 + l * 2) + Math.round(14 * past11(l)); // 16 at level 8-11, 30 at level 30
+// Levels 1-11 ramp up as before; 11 to 30 ramps steeply in a straight line; 30 to the final level 250 keeps ramping more gently (Dylan asked)
+const MAXL = 250, past11 = l => Math.max(0, Math.min(30, l) - 11) / 19, past30 = l => Math.max(0, Math.min(MAXL, l) - 30) / (MAXL - 30);
+const botsOf = l => Math.min(16, 1 + l * 2) + Math.round(14 * past11(l)) + Math.round(10 * past30(l)); // 16 at 8-11, 30 at 30, 40 at 250
+// rebirth (Dylan asked): at level 250 with 100,000 coins you can start over; each rebirth adds +2x coins
+const REBIRTH_COST = 100000, rbMult = () => store.rb ? 2 * store.rb : 1;
 // bot difficulty per level: speed, reaction time, aggression, greed
-const diff = l => { const t = past11(l); return { spd: Math.min(1.12, .74 + l * .05) + .28 * t, think: Math.max(.07, .34 - l * .035) - .025 * t, aggr: Math.min(1.5, .05 + l * .13) + 1.5 * t, greed: Math.min(80, 12 + l * 7) + 15 * t }; };
+const diff = l => { const t = past11(l), u = past30(l); return { spd: Math.min(1.12, .74 + l * .05) + .28 * t + .2 * u, think: Math.max(.07, .34 - l * .035) - .025 * t - .015 * u, aggr: Math.min(1.5, .05 + l * .13) + 1.5 * t + u, greed: Math.min(80, 12 + l * 7) + 15 * t + 4 * u }; };
 
 const SKINS = [
   { id: 'classic', name: 'Classic', r: 'starter', perk: 'No perk' },
@@ -762,7 +766,7 @@ function floatText(x, y, text, col) { floats.push({ x, y, t: 1.3, text, col: col
 
 function earn(n, why) {
   if (!human || mode !== 'play') return;
-  n *= human.coinM;
+  n = Math.round(n * human.coinM * rbMult());
   store.coins += n; run.coins += n; save();
   floatText(human.x, human.y - 2.2, '+' + n + ' coins', '#ffd23f');
   if (why) feed(why + '  +' + n + ' coins');
@@ -1082,7 +1086,10 @@ function refreshMenu() {
   for (const b of ['play', 'shopPlay', 'tshopPlay']) $(b).textContent = 'Play level ' + l;
   $('again').textContent = 'Try level ' + l + ' again';
   $('lvTxt').textContent = l < store.level || (l >= MAXL && store.won) ? 'Level ' + l + ' (beaten)' : 'Level ' + l + (store.level > 1 ? ' (newest)' : '');
-  $('lvDown').disabled = l <= 1; $('lvUp').disabled = l >= store.level;
+  $('lvDown').disabled = $('lvDown10').disabled = l <= 1; $('lvUp').disabled = $('lvUp10').disabled = l >= store.level;
+  $('mRb').hidden = !store.rb; $('mRb').textContent = 'Rebirth ' + (store.rb | 0) + ' · ' + rbMult() + 'x coins';
+  const rb = $('rebirth'); rb.hidden = store.level < MAXL;
+  if (!rb.classList.contains('warn')) { rb.disabled = store.coins < REBIRTH_COST; rb.textContent = store.coins < REBIRTH_COST ? 'Rebirth (need ' + REBIRTH_COST.toLocaleString() + ' coins)' : 'Rebirth for ' + (2 * ((store.rb | 0) + 1)) + 'x coins'; }
   $('lvpick').hidden = store.level <= 1;
   paintSlots(); paintDev(); paintFriend();
 }
@@ -1160,7 +1167,7 @@ function levelClear() {
   store.lbar[lvl] = 0; // bar starts fresh if you replay this level
   playLvl = Math.min(MAXL, lvl + 1); save();
   $('next').textContent = last ? 'Play level ' + MAXL + ' again' : 'Next level';
-  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : clearWhy === 'bar' ? 'Your level bar filled to 100%. ' : 'You claimed the whole board. ') + (last ? 'You beat level ' + MAXL + ', the final level! ' : 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ') + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
+  $('ctext').textContent = (clearWhy === 'ko' ? 'You knocked out every rival. ' : clearWhy === 'bar' ? 'Your level bar filled to 100%. ' : 'You claimed the whole board. ') + (last ? 'You beat level ' + MAXL + ', the final level! With ' + REBIRTH_COST.toLocaleString() + ' coins you can rebirth from the menu. ' : 'Level ' + (lvl + 1) + ' brings ' + botsOf(lvl + 1) + ' tougher rivals. ') + (replay ? 'Replay bonus: ' : 'Clear bonus: ') + bonus + ' coins.';
   $('cPct').textContent = (clearWhy === 'bar' ? lbarGain : human.count / AREA * 100).toFixed(1) + '%';
   $('cKills').textContent = human.kills;
   $('cCoins').textContent = run.coins;
@@ -1651,6 +1658,21 @@ $('slots').addEventListener('click', e => {
   applyStore();
 });
 $('lvDown').addEventListener('click', () => { playLvl--; refreshMenu(); });
+$('lvDown10').addEventListener('click', () => { playLvl = Math.max(1, playLvl - 10); refreshMenu(); });
+$('lvUp10').addEventListener('click', () => { playLvl = Math.min(store.level, playLvl + 10); refreshMenu(); });
+let rebirthT = null;
+$('rebirth').addEventListener('click', () => {
+  const b = $('rebirth'); if (store.level < MAXL || store.coins < REBIRTH_COST) return;
+  if (!b.classList.contains('warn')) { b.classList.add('warn'); b.textContent = 'Tap again: reset all but holiday skins and trails'; clearTimeout(rebirthT); rebirthT = setTimeout(() => { b.classList.remove('warn'); refreshMenu(); }, 4000); return; }
+  clearTimeout(rebirthT); b.classList.remove('warn');
+  // keep holiday skins and trails (with their levels), settings, and the rebirth count; everything else starts over
+  const hs = store.skins.filter(x => SKIN[x] && SKIN[x].r === 'holiday'), ht = store.trails.filter(x => TRAIL[x] && TRAIL[x].r === 'holiday');
+  const slv = {}, tlv = {}; for (const x of hs) if (store.slv[x]) slv[x] = store.slv[x]; for (const x of ht) if (store.tlv[x]) tlv[x] = store.tlv[x];
+  const keepSkin = hs.includes(store.skin) ? store.skin : 'classic', keepTrail = ht.includes(store.trail) ? store.trail : 'none';
+  store = normStore({ rb: (store.rb | 0) + 1, sens: store.sens, col: store.col, name: store.name, skins: ['classic', ...hs], trails: ['none', ...ht], slv, tlv, skin: keepSkin, trail: keepTrail, dev: store.dev, fspd: store.fspd, fsh: store.fsh, ftr: store.ftr, smartS: store.smartS, smartT: store.smartT });
+  playLvl = 1; save(); applyStore();
+  codeMsg('Rebirth ' + store.rb + '! You now earn ' + rbMult() + 'x coins. Holiday skins and trails stayed with you.', true);
+});
 $('lvUp').addEventListener('click', () => { playLvl++; refreshMenu(); });
 let newGameT = null;
 $('newGame').addEventListener('click', () => {
