@@ -255,7 +255,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-20 11:42 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-24 20:27 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -596,6 +596,7 @@ const friendShMax = lv => 5 * lv; // shield length limit grows 5s per level
 // Friend trail limits: 20% weaker than the Friend skin's (Dylan asked)
 const ftMax = lv => 100 + Math.round((friendMax(lv) - 100) * .8);
 const ftShMax = lv => 4 * lv;
+const FRIEND_LOOP_CAP = .2; // with Friend powers, one loop can claim at most 20% of the board
 /* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
 const devUnlocked = () => { try { return localStorage.getItem('tessera.dev') === '1'; } catch (e) { return false; } };
 const devMax = lv => ({ spd: 130 + 20 * (lv - 1), sh: 10 * lv, inv: 20 * lv });
@@ -867,9 +868,17 @@ function capture(p) {
     if (y > y0) seed(c-N);
     if (y < y1) seed(c+N);
   }
+  // Friend powers can't win with one giant loop (Dylan asked): a loop that would claim more than FRIEND_LOOP_CAP of the board
+  // only keeps its trail line, the inside isn't claimed
+  let fill = true;
+  if (p === human && (frSkin() || frTrail())) {
+    let k = 0;
+    for (let y = y0; y <= y1; y++) for (let c = y * N + x0, e = y * N + x1; c <= e; c++) if (vis[c] !== st && own[c] !== id && core[c]) k++;
+    if (k > AREA * FRIEND_LOOP_CAP) { fill = false; if (mode === 'play') { feed('Friend powers can\'t claim a loop that big (over ' + Math.round(FRIEND_LOOP_CAP * 100) + '% of the map). Only your trail line counted.'); floatText(p.x, p.y - 2.2, 'Loop too big!', '#ff8fc7'); } }
+  }
   let sx = 0, sy = 0, n = 0;
   for (let y = y0; y <= y1; y++) for (let c = y * N + x0, e = y * N + x1; c <= e; c++) {
-    if (vis[c] !== st && own[c] !== id && inA[c]) setOwn(c, id);
+    if (fill && vis[c] !== st && own[c] !== id && inA[c]) setOwn(c, id);
     if (own[c] === id) { sx += c % N; sy += y; n++; }
   }
   if (n) { p.cx = (sx/n + .5) / K; p.cy = (sy/n + .5) / K; }
@@ -2389,7 +2398,7 @@ function frame(now) {
 
 startAttract();
 requestAnimationFrame(frame);
-window.__tessera = { get players() { return players; }, get mode() { return mode; }, get crates() { return crates; }, step, startGame, own, trl, N, store, openCrate, kill, praiseGain, render, renderMini, hud };
+window.__tessera = { get players() { return players; }, get mode() { return mode; }, get crates() { return crates; }, step, startGame, own, trl, N, store, openCrate, kill, praiseGain, render, renderMini, hud, capture };
 /* ---------- installable app ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 let instEvt = null;
