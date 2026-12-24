@@ -255,7 +255,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-24 20:34 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-24 20:35 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -1077,10 +1077,13 @@ function show(id) { for (const o of OVS) $(o).hidden = o !== id; $('hud').style.
 
 function randomSkin() { const pool = SKINS.filter(s => !SPECIAL.includes(s.r)); return Math.random() < .5 ? 'classic' : pool[Math.floor(Math.random() * pool.length)].id; }
 
+// rivals are named after the skin they wear (Dylan asked), numbered when two wear the same one
+function skinName(sk, taken) { const base = (SKIN[sk] || SKIN.classic).name; let nm = base, k = 2; while (taken.has(nm)) nm = base + ' ' + k++; taken.add(nm); return nm; }
 function startAttract() {
   resetWorld();
   const names = NAMES.slice().sort(() => Math.random() - .5);
-  for (let i = 0; i < 8; i++) spawn(makePlayer(names[i], COLORS[i % COLORS.length], true, randomSkin()));
+  const taken = new Set();
+  for (let i = 0; i < 8; i++) { const sk = randomSkin(); spawn(makePlayer(skinName(sk, taken), COLORS[i % COLORS.length], true, sk)); }
   mode = 'menu'; human = null;
   refreshMenu(); show('menu');
 }
@@ -1122,8 +1125,9 @@ function startGame() {
   const hh = hueOf(human.col), far = c => { const d = Math.abs(hueOf(c) - hh); return Math.min(d, 360 - d) > 22; };
   const rest = COLORS.filter(c => c !== human.col && far(c)).concat(COLORS.filter(c => c !== human.col && !far(c)));
   const names = NAMES.filter(n => n !== name).sort(() => Math.random() - .5);
+  const taken = new Set([name]);
   for (let i = 0; i < botsOf(lvl); i++) {
-    const b = makePlayer(names[i % names.length], rest[i % rest.length], true, randomSkin()), D = diff(lvl);
+    const sk = randomSkin(), b = makePlayer(skinName(sk, taken), rest[i % rest.length], true, sk), D = diff(lvl);
     b.aggr = D.aggr * rand(.6, 1.2); b.spd = D.spd; b.thinkI = D.think; b.greedB = D.greed;
   }
   for (const p of players) if (p) spawn(p);
