@@ -58,9 +58,10 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 #fsnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(90vw,420px);text-align:center}
 #fsnote[hidden]{display:none}
 #mini{position:absolute;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:2px solid rgba(180,165,255,.55);background:#0b0a1d}
+#fx .pn{position:relative}
 #fx{position:absolute;left:10px;bottom:max(10px,env(safe-area-inset-bottom));display:grid;gap:6px;width:150px}
 #fx div{padding:6px 10px;font-size:14px;font-weight:800}
-#fx .bar{height:6px}
+#fx .bar{height:6px;padding:0}
 #feed{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(52vw,360px)}
 #feed div{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px;animation:fade 2.6s forwards;text-align:center}
 @keyframes fade{0%{opacity:0;transform:translateY(-6px)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
@@ -196,6 +197,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
 .shake{animation:shake .5s infinite}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.04)}75%{transform:rotate(6deg) scale(1.04)}}
 .pop{animation:pop .5s ease-out}
+#fx .tl{position:absolute;right:12px;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
 #praise{position:absolute;left:0;right:0;top:31%;text-align:center;pointer-events:none;z-index:4}
 #praise .pr{display:inline-block;font:400 clamp(30px,7vw,58px)/1.05 'Lilita One',system-ui,sans-serif;letter-spacing:1px;-webkit-text-stroke:2px rgba(20,16,50,.85);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 24px currentColor;animation:praise 1.5s ease-out forwards}
 #praise .ps{display:block;font:800 clamp(13px,2.6vw,18px) 'Nunito',system-ui,sans-serif;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-top:4px;letter-spacing:0}
@@ -257,7 +259,7 @@ h3 span{font:800 14px Nunito,sans-serif;opacity:.7}
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="4" y="4" width="36" height="22" rx="4" fill="#4cc9f0"/><rect x="14" y="10" width="16" height="10" rx="2" fill="#3ddc97"/></svg>Close the loop to claim it</div>
       <div><svg width="44" height="30" viewBox="0 0 44 30"><rect x="12" y="5" width="20" height="20" rx="3" fill="#c98a4b"/><path d="M12 5 L32 25 M32 5 L12 25" stroke="#7a4a1e" stroke-width="3"/></svg>Smash or loop crates for power-ups</div>
     </div>
-    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-24 20:50 UTC</div>
+    <div class="ver" style="font-size:11px;opacity:.5;margin-top:6px;text-align:center">Version 2026-12-26 00:50 UTC</div>
     <div class="keys">Swipe or drag on touch screens. Mouse steers toward the pointer. Arrows or WASD on a keyboard. Pause with the II button, a two-finger tap, a left click, or Esc or P. Click or tap again to resume. F or the corner button toggles full screen. Knock out a rival by crossing their trail and their land becomes yours. Hug the edge of the arena for a speed boost that keeps growing the longer you stay on it. When you get knocked out, the land you held goes on your level bar. Fill the bar to 100% and you clear the level.</div>
   </div>
 </div>
@@ -601,11 +603,13 @@ const dtMax = lv => { const m = devMax(lv); return { spd: 100 + Math.round((m.sp
 // which worn skin / trail currently has the Friend powers (the Friend one itself, or Smart copying Friend)
 const frSkin = () => store.skin === 'friend' ? 'friend' : store.skin === 'smart' && store.smartS === 'friend' ? 'smart' : null;
 const frTrail = () => store.trail === 'friend' ? 'friend' : store.trail === 'smart' && store.smartT === 'friend' ? 'smart' : null; // skins that only come from a code, unlocked per device
-const friendMax = lv => 130 + 20 * (lv - 1);
-const friendShMax = lv => 5 * lv; // shield length limit grows 5s per level
+// Dylan asked (2026-12-26) to shorten Friend speed and shield so nobody can circle the whole map off spawn:
+// max shield (skin + trail) x max speed (with the +40% edge rush) covers about half the edge loop
+const friendMax = lv => 115 + 10 * (lv - 1);
+const friendShMax = lv => Math.max(1, Math.floor(1.2 * lv)); // 1s at level 1, 6s at level 5
 // Friend trail limits: half the Friend skin's bonus, so trails stay weaker than skins (Dylan asked)
 const ftMax = lv => 100 + Math.round((friendMax(lv) - 100) * .5);
-const ftShMax = lv => Math.floor(2.5 * lv);
+const ftShMax = lv => Math.floor(.6 * lv); // up to 3s at level 5
 /* ---------- dev skin: unlocked per device by a code; sliders whose max grows with skin level ---------- */
 const devUnlocked = () => { try { return localStorage.getItem('tessera.dev') === '1'; } catch (e) { return false; } };
 const devMax = lv => ({ spd: 130 + 20 * (lv - 1), sh: 10 * lv, inv: 20 * lv });
@@ -1231,7 +1235,7 @@ function paintFtp2() {
 }
 $('ftLook2').addEventListener('change', e => { store.ftr.look = e.target.value; save(); if (human) human.tlook = lookOf('friend'); });
 $('ftSpd2').addEventListener('input', e => { store.ftr.spd = +e.target.value; save(); $('ftSpdV2').textContent = store.ftr.spd + '%'; refreshHumanStats(); });
-$('ftSh2').addEventListener('input', e => { store.ftr.sh = +e.target.value; save(); $('ftShV2').textContent = store.ftr.sh + 's'; if (human && human.alive) human.fx.shield = store.ftr.sh; });
+$('ftSh2').addEventListener('input', e => { store.ftr.sh = +e.target.value; save(); $('ftShV2').textContent = store.ftr.sh + 's'; });
 // dev trail settings on the pause screen (only while the Dev trail is worn)
 const DTU = { spd: '%', sh: 's', inv: '%' };
 function paintDtp2() {
@@ -1656,7 +1660,6 @@ function friendInput(e) {
   if (human && human.alive && frSkin()) {
     const lv = slvOf(frSkin()); human.spd = Math.min(friendMax(lv), store.fspd) / 100 * trailSpd();
     human.shield0 = Math.min(friendShMax(lv), store.fsh); human.devSh = 0;
-    if (k === 'sh') human.fx.shield = human.shield0; // changing the length gives the shield right away
   }
 }
 function devInput(e) {
@@ -2372,9 +2375,11 @@ function hud() {
     $('goalT').textContent = 'Level ' + playLvl + (lb ? ' · ' + lb.toFixed(1) + '% saved' : ' · claim ' + goalOf(playLvl) + '%');
     $('coinN').textContent = store.coins;
     const act = POWERS.filter(pw => pw.dur && (pw.id === 'freeze' ? 0 : human.fx[pw.id]) > 0);
-    $('fx').innerHTML = act.map(pw => `<div class="pn" style="color:${pw.col}">${pw.name}<div class="bar"><i style="background:${pw.col};width:${human.fx[pw.id] / pw.dur * 100}%"></i></div></div>`).join('')
+    const top = human.fxTop || (human.fxTop = {});
+    for (const pw of POWERS) { const v = human.fx[pw.id] || 0; top[pw.id] = v > 0 ? Math.max(top[pw.id] || 0, v) : 0; }
+    $('fx').innerHTML = act.map(pw => `<div class="pn" style="color:${pw.col}">${pw.name} <span class="tl">${Math.ceil(human.fx[pw.id])}s left</span><div class="bar"><i style="background:${pw.col};width:${human.fx[pw.id] / Math.max(top[pw.id], .01) * 100}%"></i></div></div>`).join('')
       + (human.edge ? `<div class="pn" style="color:#b4a5ff">Edge rush +${Math.round(human.edgeB * 100)}% speed<div class="bar"><i style="background:#b4a5ff;width:${(human.edgeB - .1) / .3 * 100}%"></i></div></div>` : '')
-      + (human.fx.slow > 0 ? `<div class="pn" style="color:#a5e4f7">Frozen<div class="bar"><i style="background:#a5e4f7;width:${human.fx.slow / 4 * 100}%"></i></div></div>` : '');
+      + (human.fx.slow > 0 ? `<div class="pn" style="color:#a5e4f7">Frozen <span class="tl">${Math.ceil(human.fx.slow)}s left</span><div class="bar"><i style="background:#a5e4f7;width:${human.fx.slow / 4 * 100}%"></i></div></div>` : '');
   }
 }
 
